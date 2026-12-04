@@ -57,8 +57,11 @@ class SiteData
 
     public function bookingServices(): Collection
     {
-        return $this->memo('bookingServices', fn () => Service::inBookingForm()->ordered()
-            ->whereHas('category', fn ($q) => $q->active())->get());
+        return $this->memo('bookingServices', fn () => Service::inBookingForm()
+            ->join('service_categories as c', 'c.id', '=', 'services.category_id')
+            ->where('c.is_active', true)
+            ->orderBy('c.sort')->orderBy('services.sort')->orderBy('services.id')
+            ->select('services.*')->get());
     }
 
     /** Booking option lists from settings, in the current locale. */

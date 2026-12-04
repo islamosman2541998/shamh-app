@@ -87,4 +87,69 @@ class SiteTest extends TestCase
     {
         $this->get('/')->assertDontSee('ريال')->assertDontSee('SAR');
     }
+
+    public static function pages(): array
+    {
+        $out = [];
+        foreach (['', 'about', 'services', 'bride', 'contact'] as $page) {
+            $out["ar /$page"] = ["/$page"];
+            $out["en /en/$page"] = [rtrim("/en/$page", '/')];
+        }
+
+        return $out;
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('pages')]
+    public function test_each_page_returns_200_in_both_locales(string $url): void
+    {
+        $this->get($url)->assertOk()->assertSee('<h1', false);
+    }
+
+    public function test_about_page_shows_story_values_and_experience(): void
+    {
+        $this->get('/about')->assertSeeInOrder(['عن شامة', 'قصتنا', 'التفاصيل التي تهمّكِ', 'استقبال هادئ', 'جاهزة لجلستكِ القادمة؟']);
+    }
+
+    public function test_services_page_lists_all_active_categories_and_services(): void
+    {
+        $response = $this->get('/services')->assertOk();
+
+        foreach (\App\Models\Service::all() as $service) {
+            $response->assertSee($service->getTranslation('name', 'ar'));
+        }
+        $response->assertSee('href="#massage"', false)->assertSee('id="massage"', false)->assertSee('قبل أن تحجزي');
+    }
+
+    public function test_inactive_service_is_hidden(): void
+    {
+        \App\Models\Service::where('slug', 'wood-massage')->update(['is_active' => false]);
+
+        $this->get('/services')->assertDontSee('مساج بالأخشاب');
+    }
+
+    public function test_bride_page_has_package_and_request_form(): void
+    {
+        $this->get('/bride')->assertOk()
+            ->assertSee('مشمول في الباقة')->assertSee('إضافات تختارينها')
+            ->assertSee('id="bride-form"', false)->assertSee('name="wedding_date"', false);
+    }
+
+    public function test_contact_page_has_four_channels_map_and_booking(): void
+    {
+        $this->get('/contact')->assertOk()
+            ->assertSee('ct-grid four', false)->assertSee('tel:+966505595750', false)
+            ->assertSee('loading="lazy"', false)->assertSee('id="map"', false)->assertSee('id="booking"', false);
+    }
+
+    public function test_unknown_url_shows_branded_404(): void
+    {
+        $this->get('/no-such-page')->assertNotFound()->assertSee(__('site.404.title'))->assertSee('class="nav"', false);
+    }
+
+    public function test_booking_chips_follow_category_then_service_order(): void
+    {
+        $names = app(\App\Support\SiteData::class)->bookingServices()->map(fn ($s) => $s->getTranslation('name', 'ar'))->all();
+
+        $this->assertSame(['حمّام شامة', 'حمّام كلاسيكي', 'حمّام ملكي VIP', 'حمّام العروس', 'مساج استرخاء', 'مساج علاجي', 'بدكير أيدي', 'واكس للجسم'], $names);
+    }
 }
