@@ -29,3 +29,31 @@ if (! function_exists('t_field')) {
         return \App\Support\Locale::pick($value, $locale);
     }
 }
+
+if (! function_exists('site_link')) {
+    /**
+     * Resolve a stored link: "route:site.about" → localised URL,
+     * "#booking" → anchor, "/x" → site URL, absolute URLs unchanged.
+     */
+    function site_link(?string $link): string
+    {
+        $link = trim((string) $link);
+
+        if ($link === '') {
+            return '#';
+        }
+        if (str_starts_with($link, 'route:')) {
+            [$name, $hash] = array_pad(explode('#', substr($link, 6), 2), 2, null);
+
+            return \App\Support\Locale::route($name).($hash ? '#'.$hash : '');
+        }
+        if (str_starts_with($link, '/') && app()->getLocale() === 'en' && ! str_starts_with($link, '/en')) {
+            return url('/en'.($link === '/' ? '' : $link));
+        }
+        if (str_starts_with($link, '/')) {
+            return url($link);
+        }
+
+        return $link;
+    }
+}
