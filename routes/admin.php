@@ -14,4 +14,8 @@ Route::post('/theme', function (\Illuminate\Http\Request $request) {
 
     return response()->noContent();
 })->name('theme');
-Route::get('/requests/{bookingRequest}', fn () => abort(404))->name('requests.show');
+Route::middleware('permission:requests.view')->group(function () {
+    Route::livewire('/requests', \App\Livewire\Admin\Requests\Index::class)->name('requests.index');
+    Route::get('/requests/export', \App\Http\Controllers\Admin\RequestExportController::class)->middleware('permission:requests.export')->name('requests.export');
+    Route::livewire('/requests/{bookingRequest}', \App\Livewire\Admin\Requests\Show::class)->name('requests.show');
+});
