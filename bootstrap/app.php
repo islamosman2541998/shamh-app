@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'locale' => \App\Http\Middleware\SetLocale::class,
             'english' => \App\Http\Middleware\EnsureEnglishEnabled::class,
         ]);
+        // Public booking form: pages are fully cached, so a per-session CSRF token cannot be embedded.
+        // The endpoint is protected by a honeypot, a 5/min rate limit and optional captcha instead.
+        $middleware->validateCsrfTokens(except: ['booking']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

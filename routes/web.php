@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Site\BookingController;
 use App\Http\Controllers\Site\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,3 +18,7 @@ $siteRoutes = function () {
 
 Route::middleware('locale:ar')->group($siteRoutes);
 Route::prefix('en')->name('en.')->middleware(['locale:en', 'english'])->group($siteRoutes);
+
+// Booking requests from the site forms (one endpoint for both languages; the form sends its locale).
+// Excluded from CSRF in bootstrap/app.php because pages are served from the full-page cache.
+Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:booking')->name('site.booking.store');

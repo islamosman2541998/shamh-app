@@ -13,7 +13,7 @@
       </ol>
     </div>
     <form class="composer reveal left" id="brideForm" method="post" novalidate data-booking data-type="bride"
-          action="{{ \Illuminate\Support\Facades\Route::has('site.booking.store') ? route('site.booking.store') : '#' }}"
+          action="{{ route('site.booking.store') }}"
           data-hello="{{ __('site.booking.bride_hello') }}" data-date="{{ __('site.booking.wedding_line') }}" data-guests="{{ __('site.booking.guests_line') }}"
           data-extras="{{ __('site.booking.extras_line') }}" data-and="{{ __('site.booking.and') }}" data-open-wa="{{ __('site.booking.open_wa') }}"
           data-fix-errors="{{ __('site.booking.fix_errors') }}" data-failed="{{ __('site.booking.failed') }}">
@@ -42,9 +42,10 @@
       <label class="lbl" for="w-notes">{{ __('site.booking.notes') }}</label>
       <textarea class="field" id="w-notes" name="notes" maxlength="1000" placeholder="{{ __('site.booking.notes_ph') }}"></textarea>
       <span class="err" data-err-for="notes"></span>
+      @include('site.partials.captcha')
       <div class="msg" aria-live="polite"></div>
       <button type="submit" class="btn btn-primary send"><svg><use href="#wa"/></svg>{{ $section->get('send_label') }}</button>
-      <div class="form-note" role="status"></div>
+      <div class="form-note @if (session('booking_ok')) ok @endif" role="status">@if (session('booking_ok')){{ session('booking_ok') }} <a href="{{ session('whatsapp_url') }}" target="_blank" rel="noopener">{{ __('site.booking.open_wa') }}</a>@endif</div>
     </form>
   </div>
 </section>

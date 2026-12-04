@@ -15,7 +15,7 @@
       </ol>
     </div>
     <form class="composer reveal left" id="composer" method="post" novalidate data-booking data-type="general"
-          action="{{ \Illuminate\Support\Facades\Route::has('site.booking.store') ? route('site.booking.store') : '#' }}"
+          action="{{ route('site.booking.store') }}"
           data-hello="{{ __('site.booking.hello') }}" data-appointment="{{ __('site.booking.appointment') }}" data-day="{{ __('site.booking.on_day') }}"
           data-and="{{ __('site.booking.and') }}" data-open-wa="{{ __('site.booking.open_wa') }}" data-fix-errors="{{ __('site.booking.fix_errors') }}" data-failed="{{ __('site.booking.failed') }}">
       <h3>{{ $section->get('form_title') }}</h3>
@@ -42,9 +42,10 @@
         @foreach ($times as $tm)<button type="button" class="chip" aria-pressed="false">{{ $tm }}</button>@endforeach
       </div>
       <span class="err" data-err-for="time"></span>
+      @include('site.partials.captcha')
       <div class="msg" aria-live="polite"></div>
       <button type="submit" class="btn btn-primary send"><svg><use href="#wa"/></svg>{{ $section->get('send_label') }}</button>
-      <div class="form-note" role="status"></div>
+      <div class="form-note @if (session('booking_ok')) ok @endif" role="status">@if (session('booking_ok')){{ session('booking_ok') }} <a href="{{ session('whatsapp_url') }}" target="_blank" rel="noopener">{{ __('site.booking.open_wa') }}</a>@endif</div>
     </form>
   </div>
 </section>

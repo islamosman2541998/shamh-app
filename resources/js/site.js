@@ -108,7 +108,11 @@
       e.preventDefault();
       clearErrors(); syncHidden();
       send.setAttribute('aria-busy', 'true');
-      fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) })
+      var rc = form.querySelector('[data-recaptcha]');
+      var ready = (rc && window.grecaptcha)
+        ? new Promise(function (ok) { grecaptcha.ready(function () { grecaptcha.execute(rc.dataset.recaptcha, { action: 'booking' }).then(function (tok) { rc.value = tok; ok(); }, ok); }); })
+        : Promise.resolve();
+      ready.then(function () { return fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) }); })
         .then(function (r) { return r.json().then(function (body) { return { status: r.status, body: body }; }, function () { return { status: r.status, body: {} }; }); })
         .then(function (res) {
           send.removeAttribute('aria-busy');
