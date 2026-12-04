@@ -105,3 +105,33 @@
     .error { @apply mt-1 text-xs font-medium text-bad; }
     .chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold; }
 }
+
+/* ---------- Sidebar: off-canvas drawer under 1024px ---------- */
+.sidebar { transition: transform .3s cubic-bezier(.22,.61,.36,1), width .25s; }
+@media (max-width: 1023.98px) {
+    .sidebar { inset-inline-start: 0; transform: translateX(100%); box-shadow: var(--shadow-pop); }
+    [dir=ltr] .sidebar { transform: translateX(-100%); }
+    .sidebar.is-open, [dir=ltr] .sidebar.is-open { transform: none; }
+}
+
+/* ---------- Sidebar compact mode (desktop) ---------- */
+@media (min-width: 1024px) {
+    .sb-compact .sidebar { width: 84px; }
+    .sb-compact .sb-label, .sb-compact .sb-heading, .sb-compact .sb-badge { display: none; }
+    .sb-compact .sb-link { justify-content: center; padding-inline: 0; }
+    .sb-compact .sb-logo { height: 28px; width: 44px; object-fit: cover; object-position: right; }
+}
+
+/* ---------- Responsive tables: rows → cards under 760px ---------- */
+.rtable td { padding: .8rem 1rem; vertical-align: middle; }
+.rtable tbody tr { transition: background .2s; }
+.rtable tbody tr:hover { background: var(--surface-2); }
+@media (max-width: 760px) {
+    .rtable thead { display: none; }
+    .rtable, .rtable tbody, .rtable tr, .rtable td { display: block; width: 100%; }
+    .rtable tbody tr { padding: .75rem 1rem; }
+    .rtable td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .35rem 0; text-align: end; }
+    .rtable td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 700; color: var(--muted); text-align: start; flex-shrink: 0; }
+    .rtable td.cell-main { display: block; text-align: start; font-size: 15px; padding-bottom: .5rem; }
+    .rtable td.cell-actions { justify-content: flex-end; padding-top: .6rem; border-top: 1px dashed var(--line); margin-top: .4rem; }
+}
