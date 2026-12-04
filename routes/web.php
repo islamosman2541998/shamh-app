@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Site\BookingController;
 use App\Http\Controllers\Site\PageController;
 use Illuminate\Support\Facades\Route;
@@ -22,3 +24,23 @@ Route::prefix('en')->name('en.')->middleware(['locale:en', 'english'])->group($s
 // Booking requests from the site forms (one endpoint for both languages; the form sends its locale).
 // Excluded from CSRF in bootstrap/app.php because pages are served from the full-page cache.
 Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:booking')->name('site.booking.store');
+
+/*
+| Dashboard sign-in. The login path comes from settings (default "admin");
+| changing it clears the route cache (see App\Support\Settings).
+*/
+$loginPath = preg_replace('/[^a-z0-9\-]/', '', strtolower((string) settings('login.path', 'admin'))) ?: 'admin';
+
+Route::middleware('admin.locale')->group(function () use ($loginPath) {
+    Route::get($loginPath, [LoginController::class, 'show'])->name('login');
+    Route::post($loginPath, [LoginController::class, 'attempt'])->name('login.attempt');
+    Route::post('logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+    Route::get('dashboard-language/{locale}', [LoginController::class, 'language'])->name('admin.language');
+
+    if (settings('login.forgot', true)) {
+        Route::get($loginPath.'/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+        Route::post($loginPath.'/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+        Route::get($loginPath.'/reset-password/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+        Route::post($loginPath.'/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
+    }
+});

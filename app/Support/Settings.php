@@ -45,6 +45,12 @@ class Settings
         }
 
         $this->flush();
+
+        // Routes depend on these (login path, password reset): drop a cached route table.
+        if (array_intersect(array_keys($values), ['login.path', 'login.forgot']) && app()->routesAreCached()) {
+            \Illuminate\Support\Facades\Artisan::call('route:clear');
+        }
+
         SiteContentChanged::dispatch('settings');
     }
 

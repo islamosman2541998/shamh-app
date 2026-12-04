@@ -1,9 +1,107 @@
+/*
+ * Shamh dashboard — Tailwind v4 + brand tokens.
+ * Light theme follows the site (cream / taupe); dark theme is a warm brown, never blue-black.
+ * Theme switch: <html data-theme="light|dark">.
+ */
 @import 'tailwindcss';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import '@fontsource/tajawal/800.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../views/admin';
+@source '../views/auth';
+@source '../views/livewire';
+@source '../views/components/admin';
+@source '../../app/Livewire';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Tajawal', ui-sans-serif, system-ui, sans-serif;
+    --color-brand: var(--brand);
+    --color-brand-strong: var(--brand-strong);
+    --color-brand-soft: var(--brand-soft);
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-line: var(--line);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-gold: #B89C78;
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-bad: var(--bad);
+    --color-bad-soft: var(--bad-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
+    --radius-card: 18px;
+    --shadow-card: 0 1px 2px rgba(59, 49, 40, .05), 0 12px 32px -18px rgba(59, 49, 40, .28);
+    --shadow-pop: 0 24px 60px -24px rgba(30, 22, 15, .45);
+}
+
+:root {
+    --brand: #7B6B57;
+    --brand-strong: #5E5042;
+    --brand-soft: #EFE6DB;
+    --bg: #F7F2EC;
+    --surface: #FFFFFF;
+    --surface-2: #FBF8F4;
+    --line: #EAE1D6;
+    --ink: #2F271F;
+    --muted: #7D7063;
+    --ok: #3F7A4A; --ok-soft: #E9F3EA;
+    --bad: #B4432C; --bad-soft: #FBECE8;
+    --warn: #A86B12; --warn-soft: #FBF1DF;
+    --info: #3D6A86; --info-soft: #E8F0F5;
+    color-scheme: light;
+}
+
+[data-theme=dark] {
+    --brand: #C2AA8C;
+    --brand-strong: #D7C2A6;
+    --brand-soft: #3A3027;
+    --bg: #1C1814;
+    --surface: #26201A;
+    --surface-2: #2E2720;
+    --line: #3A3129;
+    --ink: #F3ECE3;
+    --muted: #B3A595;
+    --ok: #8CCB97; --ok-soft: #22352A;
+    --bad: #F0A08E; --bad-soft: #43251F;
+    --warn: #E7BE73; --warn-soft: #3D3020;
+    --info: #9CC4DD; --info-soft: #20313D;
+    color-scheme: dark;
+}
+
+@layer base {
+    html { -webkit-text-size-adjust: 100%; }
+    body { @apply bg-bg text-ink font-sans antialiased; font-size: 15px; line-height: 1.7; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    [x-cloak] { display: none !important; }
+}
+
+@layer components {
+    .card { @apply bg-surface rounded-card border border-line; box-shadow: var(--shadow-card); }
+    .btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-full font-bold text-sm whitespace-nowrap transition select-none disabled:opacity-60 disabled:pointer-events-none; }
+    .btn svg { @apply size-[18px] shrink-0; }
+    .btn-primary { @apply bg-brand text-white hover:bg-brand-strong; }
+    [data-theme=dark] .btn-primary { @apply text-[#1C1814]; }
+    .btn-soft { @apply bg-brand-soft text-ink hover:brightness-95; }
+    .btn-ghost { @apply text-ink hover:bg-surface-2; }
+    .btn-outline { @apply border border-line bg-surface text-ink hover:border-brand; }
+    .btn-danger { @apply bg-bad text-white hover:brightness-95; }
+    [data-theme=dark] .btn-danger { @apply text-[#1C1814]; }
+    .btn-sm { @apply min-h-9 px-3.5 text-[13px]; }
+    .icon-btn { @apply inline-grid place-items-center size-11 rounded-full text-ink hover:bg-surface-2 transition; }
+    .icon-btn svg { @apply size-5; }
+    .field { @apply w-full min-h-11 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[15px] text-ink placeholder:text-muted/70 transition focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-brand/10; }
+    textarea.field { @apply min-h-24 leading-7; }
+    .field.is-invalid { @apply border-bad bg-bad-soft; }
+    .label { @apply block mb-1.5 text-[13px] font-bold text-muted; }
+    .hint { @apply mt-1 text-xs text-muted; }
+    .error { @apply mt-1 text-xs font-medium text-bad; }
+    .chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold; }
 }

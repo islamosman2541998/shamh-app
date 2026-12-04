@@ -20,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // super-admin passes every permission check.
+        \Illuminate\Support\Facades\Gate::before(fn ($user) => $user->hasRole('super-admin') ? true : null);
+
         \Illuminate\Support\Facades\RateLimiter::for('booking', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(5)
             ->by($request->ip())
             ->response(fn () => response()->json(['ok' => false, 'message' => __('site.booking.too_many', [], in_array($request->input('locale'), ['ar', 'en'], true) ? $request->input('locale') : 'ar')], 429)));
