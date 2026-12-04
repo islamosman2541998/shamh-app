@@ -9,6 +9,12 @@ class LocaleTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([\Database\Seeders\SettingsSeeder::class, \Database\Seeders\ContentSeeder::class]);
+    }
+
     public function test_arabic_is_default_and_rtl(): void
     {
         $this->get('/')->assertOk()

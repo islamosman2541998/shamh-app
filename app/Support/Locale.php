@@ -47,7 +47,8 @@ class Locale
     {
         $current = Route::current();
         $name = self::baseName($current?->getName());
-        $params = $current?->parameters() ?? [];
+        // Route defaults (e.g. page=services) are not URL parameters.
+        $params = $current ? array_diff_key($current->parameters(), $current->defaults) : [];
 
         if (! $name || ! Route::has($name)) {
             $name = 'site.home';

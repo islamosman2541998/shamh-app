@@ -1,0 +1,1 @@
+<div class="f-card {{ $variant ?? '' }} reveal" style="--d:{{ number_format($i / 10, 1) }}s"><div class="f-ic"><svg><use href="#{{ $item['icon'] ?? 'lotus' }}"/></svg></div><h3>{{ $item['title'] ?? '' }}</h3><p>{{ $item['text'] ?? '' }}</p></div>

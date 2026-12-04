@@ -74,6 +74,7 @@ class ContentTest extends TestCase
         $this->assertSame(18, Service::count());
         $this->assertSame(4, ServiceCategory::count());
         $this->assertFalse(Schema::hasColumn('services', 'price'));
+        $this->assertSame(8, Service::inBookingForm()->count());
     }
 
     public function test_service_tags_and_includes_localise(): void

@@ -297,11 +297,14 @@ class ContentSeeder extends Seeder
             ['bridal-hammam', 's5', $t('حمّام العروس', 'Bridal Hammam'), null, [['شامل الطقوس', 'All rituals'], ['للعرائس', 'For brides']], $t('تجهيز كامل قبل يومكِ الكبير، بأجواء خاصة لكِ ولمرافقاتكِ.', 'Complete preparation before your big day, in a private setting for you and your companions.'), [['جميع طقوس الحمّام', 'Every hammam ritual'], ['مساج استرخاء', 'Relaxing massage'], ['حجز للمرافقات', 'Booking for companions']]],
             ['kids-hammam', 's6', $t('حمّام الأطفال', 'Kids Hammam'), null, [['للصغيرات', 'For young girls']], $t('جلسة لطيفة ومناسبة للأطفال، يمكن حجزها مع جلستكِ.', 'A gentle session suited to children, which you can book alongside yours.'), [['خطوات لطيفة ومناسبة', 'Gentle, suitable steps'], ['منتجات خفيفة على البشرة', 'Mild products for the skin'], ['يُحجز مع جلسة الأم', 'Booked with the mother\'s session']]],
         ];
+        // Services offered as chips in the booking form (the rest can be enabled from the dashboard).
+        $inForm = ['shamh-hammam', 'classic-hammam', 'royal-vip-hammam', 'bridal-hammam', 'relaxing-massage', 'therapeutic-massage', 'manicure', 'body-wax'];
+
         foreach ($hammam as $n => [$slug, $img, $name, $badge, $tags, $short, $inc]) {
             Service::updateOrCreate(['slug' => $slug], [
                 'category_id' => $catIds['hammam'], 'name' => $name, 'short' => $short, 'badge' => $badge,
                 'tags' => $list($tags), 'includes' => $list($inc), 'image' => self::img(self::IMG[$img], 900),
-                'is_active' => true, 'show_on_home' => true, 'in_booking_form' => true, 'sort' => $n + 1,
+                'is_active' => true, 'show_on_home' => true, 'in_booking_form' => in_array($slug, $inForm, true), 'sort' => $n + 1,
             ]);
         }
 
@@ -329,7 +332,7 @@ class ContentSeeder extends Seeder
             foreach ($items as $n => [$slug, $name, $short]) {
                 Service::updateOrCreate(['slug' => $slug], [
                     'category_id' => $catIds[$cat], 'name' => $name, 'short' => $short,
-                    'is_active' => true, 'show_on_home' => false, 'in_booking_form' => true, 'sort' => $n + 1,
+                    'is_active' => true, 'show_on_home' => false, 'in_booking_form' => in_array($slug, $inForm, true), 'sort' => $n + 1,
                 ]);
             }
         }

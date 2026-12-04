@@ -16,6 +16,10 @@ class SettingsSeeder extends Seeder
             // ---------------- General ----------------
             'general.site_name' => ['ar' => 'شامة', 'en' => 'Shamh'],
             'general.tagline' => ['ar' => 'حمّام مغربي وسبا للسيدات', 'en' => 'Moroccan hammam & spa for women'],
+            'general.footer_text' => [
+                'ar' => 'حمّام مغربي وسبا للسيدات. طقوس أصيلة وعناية متكاملة في مكان هادئ وخاص.',
+                'en' => 'A Moroccan hammam and spa for women. Authentic rituals and complete care in a calm, private space.',
+            ],
             'general.english_enabled' => true,
             'general.maintenance' => false,
             'general.maintenance_message' => [
