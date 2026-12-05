@@ -19,3 +19,13 @@ Route::middleware('permission:requests.view')->group(function () {
     Route::get('/requests/export', \App\Http\Controllers\Admin\RequestExportController::class)->middleware('permission:requests.export')->name('requests.export');
     Route::livewire('/requests/{bookingRequest}', \App\Livewire\Admin\Requests\Show::class)->name('requests.show');
 });
+
+Route::middleware('permission:services.manage')->group(function () {
+    Route::livewire('/services', \App\Livewire\Admin\Services\Index::class)->name('services.index');
+    Route::livewire('/services/create', \App\Livewire\Admin\Services\Form::class)->name('services.create');
+    Route::livewire('/services/{service}/edit', \App\Livewire\Admin\Services\Form::class)->name('services.edit');
+    Route::livewire('/categories', \App\Livewire\Admin\Categories\Index::class)->name('categories.index');
+});
+Route::livewire('/faqs', \App\Livewire\Admin\Faqs\Index::class)->middleware('permission:faqs.manage')->name('faqs.index');
+Route::livewire('/gallery', \App\Livewire\Admin\Gallery\Index::class)->middleware('permission:gallery.manage')->name('gallery.index');
+Route::livewire('/menus', \App\Livewire\Admin\Menus\Index::class)->middleware('permission:menus.manage')->name('menus.index');
