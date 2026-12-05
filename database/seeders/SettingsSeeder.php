@@ -56,6 +56,7 @@ class SettingsSeeder extends Seeder
             'design.color_gold' => '#B89C78',
             'design.color_ink' => '#2F271F',
             'design.font' => 'tajawal',
+            'design.preloader' => true,
             'design.animations' => true,
             'design.hero_motion' => true,
             'design.wa_fab' => true,

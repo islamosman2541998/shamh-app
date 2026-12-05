@@ -45,6 +45,7 @@
 
   <x-admin.card :title="__('admin.settings.motion')">
     <div class="divide-y divide-line -my-2">
+      <x-admin.toggle-row path="s.design.preloader" :label="__('admin.settings.f.preloader')" :hint="__('admin.settings.f.preloader_hint')" />
       <x-admin.toggle-row path="s.design.animations" :label="__('admin.settings.f.animations')" :hint="__('admin.settings.f.animations_hint')" />
       <x-admin.toggle-row path="s.design.hero_motion" :label="__('admin.settings.f.hero_motion')" :hint="__('admin.settings.f.hero_motion_hint')" />
       <x-admin.toggle-row path="s.design.wa_fab" :label="__('admin.settings.f.wa_fab')" :hint="__('admin.settings.f.wa_fab_hint')" />

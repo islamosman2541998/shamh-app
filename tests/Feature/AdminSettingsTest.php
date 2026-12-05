@@ -153,4 +153,11 @@ class AdminSettingsTest extends TestCase
 
         $this->get(route('admin.settings'))->assertForbidden();
     }
+
+    public function test_loader_switch_is_saved_from_site_design(): void
+    {
+        Livewire::test(Settings::class, ['tab' => 'site-design'])->set('s.design.preloader', false)->call('save', 'site-design')->assertHasNoErrors();
+
+        $this->assertFalse(settings('design.preloader'));
+    }
 }

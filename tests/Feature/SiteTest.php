@@ -152,4 +152,25 @@ class SiteTest extends TestCase
 
         $this->assertSame(['حمّام شامة', 'حمّام كلاسيكي', 'حمّام ملكي VIP', 'حمّام العروس', 'مساج استرخاء', 'مساج علاجي', 'بدكير أيدي', 'واكس للجسم'], $names);
     }
+
+    public function test_home_shows_the_logo_loader(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('id="preloader"', false)
+            ->assertSee(asset('images/brand/logo-dark.png'), false);
+        $this->get('/en')->assertSee('id="preloader"', false);
+    }
+
+    public function test_loader_is_only_on_the_home_page(): void
+    {
+        $this->get('/services')->assertDontSee('id="preloader"', false);
+        $this->get('/contact')->assertDontSee('id="preloader"', false);
+    }
+
+    public function test_loader_can_be_switched_off_in_settings(): void
+    {
+        settings()->set('design.preloader', false);
+
+        $this->get('/')->assertDontSee('id="preloader"', false);
+    }
 }

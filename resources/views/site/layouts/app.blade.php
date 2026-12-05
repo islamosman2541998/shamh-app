@@ -17,6 +17,9 @@
 @stack('head')
 </head>
 <body>
+@if (($pageKey ?? null) === 'home' && settings('design.preloader', true))
+@include('site.partials.preloader')
+@endif
 
 @include('site.partials.sprite')
 @include('site.partials.nav')
