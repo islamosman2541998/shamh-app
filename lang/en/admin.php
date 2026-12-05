@@ -190,7 +190,7 @@ return [
         'test_body' => 'Email settings work. Booking requests will arrive at this address.',
         'env_missing' => 'Sending details are not set in the .env file (MAIL_USERNAME and MAIL_PASSWORD).',
         'env_ok' => 'Sending details are set in the .env file.',
-        'env_hint' => 'Gmail details (MAIL_USERNAME and MAIL_PASSWORD) are set in the .env file on the server, not here.',
+        'env_hint' => 'Email details (MAIL_HOST, MAIL_USERNAME and MAIL_PASSWORD) are set in the .env file on the server, not here. Use the mailbox you created in cPanel.',
         'test_sent' => 'A test email was sent to :email. Check the inbox (and the spam folder).',
         'test_failed' => 'Sending failed: :error',
     ],

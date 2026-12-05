@@ -23,22 +23,26 @@ npm run build
 
 Sign in at `/admin` (the path can be changed in **Settings → Sign-in page**) with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
 
-## Email (Gmail)
+## Email (cPanel mailbox)
 
 Sending details live **only** in `.env`. The dashboard stores just the addresses that receive requests (**Settings → Email & notifications**), with a "Send test email" button.
 
+1. In cPanel → **Email Accounts**, create a mailbox, e.g. `noreply@your-domain.com`.
+2. Open **Connect Devices** for that mailbox to see the outgoing server and port.
+3. Put them in `.env`:
+
 ```dotenv
 MAIL_MAILER=smtp
-MAIL_SCHEME=null
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USERNAME=your.address@gmail.com
-MAIL_PASSWORD=xxxxxxxxxxxxxxxx   # a Google App Password, not the account password
-MAIL_FROM_ADDRESS=your.address@gmail.com
+MAIL_SCHEME=smtps            # port 465 (SSL). For port 587 use MAIL_SCHEME=null
+MAIL_HOST=mail.your-domain.com
+MAIL_PORT=465
+MAIL_USERNAME=noreply@your-domain.com
+MAIL_PASSWORD=the-mailbox-password
+MAIL_FROM_ADDRESS=noreply@your-domain.com
 MAIL_FROM_NAME="شامة"
 ```
 
-To create an App Password: Google Account → Security → 2-Step Verification (must be on) → App passwords → create one for "Mail". Paste the 16 characters without spaces.
+Then run `php artisan config:clear` (or `config:cache` again) and press "Send test email" in the dashboard. If the test lands in spam, enable **SPF** and **DKIM** in cPanel → **Email Deliverability**.
 
 Emails are sent after the visitor's page has responded, so no queue worker is needed (works on shared hosting). If sending fails, the request is still saved, the error is shown on the dashboard home and in the activity log.
 
