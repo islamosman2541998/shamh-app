@@ -7,6 +7,9 @@ use App\Models\Page;
 /** Builds the head metadata (title, description, canonical, Open Graph, hreflang, JSON-LD). */
 class Seo
 {
+    /** Logo on the brand cream, 1200×630 (the logo stays inside the centre square WhatsApp crops to). */
+    public const DEFAULT_OG = 'images/brand/og-logo.jpg';
+
     /**
      * @return array{title:string, description:string, canonical:string, og_image:?string, noindex:bool, alternates:array<string,string>, locale:string}
      */
@@ -23,17 +26,15 @@ class Seo
         $alternates = Locale::alternates();
         $locale = app()->getLocale();
 
-        $og = $page?->og_image ?: settings('design.og_default');
-        if (! $og && $page) {
-            $hero = $page->relationLoaded('sections') ? $page->sections->firstWhere('key', 'hero') : $page->section('hero');
-            $og = $hero?->data['image'] ?? null;
-        }
+        // Link previews (WhatsApp, Snapchat…): the page's own image, else the one from settings, else the logo card.
+        $og = $page?->og_image ?: settings('design.og_default') ?: self::DEFAULT_OG;
 
         return [
             'title' => $title,
             'description' => mb_substr(trim(preg_replace('/\s+/u', ' ', $description)), 0, 300),
             'canonical' => $alternates[$locale] ?? url()->current(),
             'og_image' => ImageStore::url($og, 1600),
+            'og_size' => $og === self::DEFAULT_OG ? [1200, 630] : ImageStore::size($og),
             'noindex' => (bool) ($page?->noindex),
             'alternates' => $alternates,
             'locale' => $locale === 'ar' ? 'ar_SA' : 'en_US',

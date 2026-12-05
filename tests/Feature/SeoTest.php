@@ -158,4 +158,20 @@ class SeoTest extends TestCase
 
         $this->get('/bride')->assertNotFound();
     }
+
+    public function test_share_preview_uses_the_logo_image_by_default(): void
+    {
+        $this->get('/')->assertSee('<meta property="og:image" content="'.asset('images/brand/og-logo.jpg').'">', false)
+            ->assertSee('<meta property="og:image:width" content="1200">', false);
+        $this->get('/services')->assertSee('og-logo.jpg', false);
+    }
+
+    public function test_page_or_settings_share_image_still_wins(): void
+    {
+        settings()->set('design.og_default', 'images/brand/logo-gold.png');
+        $this->get('/')->assertSee('<meta property="og:image" content="'.asset('images/brand/logo-gold.png').'">', false);
+
+        Page::where('key', 'about')->first()->update(['og_image' => 'images/brand/logo-light.png']);
+        $this->get('/about')->assertSee('<meta property="og:image" content="'.asset('images/brand/logo-light.png').'">', false);
+    }
 }

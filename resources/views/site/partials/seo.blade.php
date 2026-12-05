@@ -23,6 +23,10 @@
 <meta property="og:locale" content="{{ $seo['locale'] }}">
 @if ($seo['og_image'])
 <meta property="og:image" content="{{ $seo['og_image'] }}">
+@if ($seo['og_size'])
+<meta property="og:image:width" content="{{ $seo['og_size'][0] }}">
+<meta property="og:image:height" content="{{ $seo['og_size'][1] }}">
+@endif
 @endif
 <meta name="twitter:card" content="summary_large_image">
 @if (settings('seo.google_verification'))
