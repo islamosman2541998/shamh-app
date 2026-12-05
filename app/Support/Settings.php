@@ -17,6 +17,9 @@ class Settings
 {
     public const CACHE_KEY = 'settings.all';
 
+    /** Stored encrypted (database and cache only ever hold the ciphertext). */
+    public const ENCRYPTED = ['spam.secret_key'];
+
     /** @var array<string, mixed>|null */
     protected ?array $items = null;
 
@@ -25,7 +28,7 @@ class Settings
         $items = $this->all();
 
         if (array_key_exists($key, $items)) {
-            return $items[$key] ?? $default;
+            return self::reveal($key, $items[$key]) ?? $default;
         }
 
         return $default;
@@ -41,6 +44,9 @@ class Settings
     {
         foreach ($values as $key => $value) {
             [$group, $name] = $this->split($key);
+            if (in_array($key, self::ENCRYPTED, true) && is_string($value) && $value !== '') {
+                $value = ['enc' => \Illuminate\Support\Facades\Crypt::encryptString($value)];
+            }
             Setting::updateOrCreate(['group' => $group, 'key' => $name], ['value' => $value]);
         }
 
@@ -60,7 +66,7 @@ class Settings
         $out = [];
         foreach ($this->all() as $key => $value) {
             if (str_starts_with($key, $group.'.')) {
-                $out[substr($key, strlen($group) + 1)] = $value;
+                $out[substr($key, strlen($group) + 1)] = self::reveal($key, $value);
             }
         }
 
@@ -83,6 +89,19 @@ class Settings
             // Database not migrated yet (fresh install, artisan commands): behave as empty.
             return [];
         }
+    }
+
+    protected static function reveal(string $key, mixed $value): mixed
+    {
+        if (in_array($key, self::ENCRYPTED, true) && is_array($value) && isset($value['enc'])) {
+            try {
+                return \Illuminate\Support\Facades\Crypt::decryptString($value['enc']);
+            } catch (Throwable) {
+                return '';
+            }
+        }
+
+        return $value;
     }
 
     public function flush(): void

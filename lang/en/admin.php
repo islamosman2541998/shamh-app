@@ -462,6 +462,7 @@ return [
             'seo' => 'Google appearance',
             'sitemap' => 'Sitemap & redirects',
             'performance' => 'Performance',
+            'booking' => 'Booking form options',
         ],
         'general_hint' => 'Name and general text shown on the site.',
         'languages' => 'Languages',
@@ -642,6 +643,17 @@ return [
             'image_quality' => 'Uploaded image quality',
             'image_quality_hint' => '80 is a good balance of quality and size.',
         ],
+        'booking_hint' => 'The choices offered in the booking form and the bridal form.',
+        'booking_services_note' => 'Services themselves are chosen in Services (the “Shown in booking form” switch on each service):',
+        'booking_lists' => [
+            'days' => 'Days',
+            'times' => 'Times',
+            'guests' => 'Companions (bridal form)',
+            'bride_extras' => 'Bridal add-ons',
+        ],
+        'one_per_line' => 'One item per line.',
+        'redirect_reserved' => 'Dashboard and sign-in links cannot be redirected.',
+        'redirect_loop' => 'A redirect in the opposite direction already exists; this would loop forever.',
     ],
     'users' => [
         'subtitle' => 'Who can sign in to the dashboard, and with which role.',
@@ -668,6 +680,8 @@ return [
             'active' => 'Active',
             'last_login' => 'Last sign-in',
         ],
+        'super_only' => 'Only a super admin can add a super admin or edit one.',
+        'own_role' => 'You cannot change your own role.',
     ],
     'roles' => [
         'subtitle' => 'Each role decides what its users can see and change.',
@@ -717,6 +731,7 @@ return [
             'name' => 'Role name',
             'name_hint' => 'Lowercase letters, numbers and dashes, e.g. gallery-keeper.',
         ],
+        'cannot_grant' => 'You cannot grant a permission you don\'t have.',
     ],
     'trash' => [
         'subtitle' => 'Deleted items stay here until you restore or permanently delete them.',

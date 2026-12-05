@@ -153,7 +153,7 @@ class Edit extends Component
                     $rules[$path.'.en'] = ['nullable', 'string', 'max:2000'];
                     break;
                 case 'link':
-                    $rules[$path] = ['nullable', 'string', 'max:255', self::LINK_RULE];
+                    $rules[$path] = ['nullable', 'string', 'max:255', \App\Support\Links::rule()];
                     break;
                 case 'icon':
                     $rules[$path] = ['nullable', Rule::in(config('sections.icons'))];

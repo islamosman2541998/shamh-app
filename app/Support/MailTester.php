@@ -8,10 +8,22 @@ use Throwable;
 /** "Send test email" button in settings: tells the user exactly what is wrong. */
 class MailTester
 {
+    /** True when .env points mail at a real transport (log/array only write locally). */
+    public static function configured(): bool
+    {
+        $mailer = (string) config('mail.default');
+
+        return match ($mailer) {
+            'log', 'array', '' => false,
+            'smtp' => filled(config('mail.mailers.smtp.host')) && filled(config('mail.mailers.smtp.username')),
+            default => true,
+        };
+    }
+
     /** @return array{ok: bool, error: ?string} */
     public static function send(string $to): array
     {
-        if (config('mail.default') === 'smtp' && ! config('mail.mailers.smtp.username')) {
+        if (! self::configured()) {
             return ['ok' => false, 'error' => 'env_missing'];
         }
 

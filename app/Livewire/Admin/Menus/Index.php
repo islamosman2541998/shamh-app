@@ -68,7 +68,7 @@ class Index extends Component
             'form.label.ar' => ['required', 'string', 'max:40'],
             'form.label.en' => ['nullable', 'string', 'max:40'],
             // page route, site path, in-page anchor, or an http(s)/tel/mailto URL — never javascript:
-            'form.link' => ['required', 'string', 'max:255', 'regex:~^(route:site\.[a-z]+(#[\w-]+)?|/[^\s]*|#[\w-]+|https?://[^\s]+|tel:\+?[\d]+|mailto:[^\s]+)$~i'],
+            'form.link' => ['required', 'string', 'max:255', \App\Support\Links::rule()],
         ], [], ['form.label.ar' => __('admin.menus.f.label'), 'form.link' => __('admin.menus.f.link')]);
 
         $data = ['location' => $this->form['location'], 'label' => self::trans($this->form['label']), 'link' => trim($this->form['link']), 'is_active' => (bool) $this->form['is_active']];

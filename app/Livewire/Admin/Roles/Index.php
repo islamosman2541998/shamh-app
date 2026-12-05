@@ -63,6 +63,14 @@ class Index extends Component
             'form.permissions.*' => [Rule::in($all)],
         ], [], ['form.name' => __('admin.roles.f.name')]);
 
+        // Nobody can hand out a permission they don't hold themselves.
+        $actor = auth()->user();
+        if (! $actor->hasRole('super-admin') && collect($this->form['permissions'])->contains(fn ($p) => ! $actor->hasPermissionTo($p))) {
+            $this->addError('form.permissions', __('admin.roles.cannot_grant'));
+
+            return;
+        }
+
         $role = $this->editingId ? Role::findOrFail($this->editingId) : Role::create(['name' => $this->form['name'], 'guard_name' => 'web']);
         if ($role->name === 'super-admin') {
             return;

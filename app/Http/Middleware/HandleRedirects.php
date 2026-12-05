@@ -20,7 +20,7 @@ class HandleRedirects
             return $next($request);
         }
 
-        $path = '/'.trim($request->path(), '/');
+        $path = '/'.trim(rawurldecode($request->path()), '/'); // Arabic paths arrive percent-encoded
         $map = $this->map();
 
         if (isset($map[$path])) {
@@ -38,7 +38,7 @@ class HandleRedirects
     {
         try {
             return Cache::rememberForever(self::CACHE_KEY, fn () => Redirect::where('is_active', true)->get()
-                ->mapWithKeys(fn ($r) => ['/'.trim($r->from, '/') => [$r->to, (int) $r->code, $r->id]])->all());
+                ->mapWithKeys(fn ($r) => ['/'.trim(rawurldecode($r->from), '/') => [$r->to, (int) $r->code, $r->id]])->all());
         } catch (Throwable) {
             return [];
         }

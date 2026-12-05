@@ -15,6 +15,10 @@ class EnsureUserIsActive
         $user = $request->user();
 
         if ($user && ! $user->is_active) {
+            // Livewire action requests (/livewire/update) get a plain 403, not a redirect.
+            if ($request->hasHeader('X-Livewire') || \Livewire\Livewire::isLivewireRequest()) {
+                abort(403);
+            }
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

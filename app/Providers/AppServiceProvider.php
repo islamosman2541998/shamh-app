@@ -26,7 +26,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // super-admin passes every permission check.
-        \Illuminate\Support\Facades\Gate::before(fn ($user) => $user->hasRole('super-admin') ? true : null);
+        \Illuminate\Support\Facades\Gate::before(function ($user) {
+            if (! $user->is_active) {
+                return false; // a switched-off account has no permission at all
+            }
+
+            return $user->hasRole('super-admin') ? true : null;
+        });
+        // Livewire actions skip route middleware; ensureCan() refuses switched-off accounts on every write.
 
         \Illuminate\Support\Facades\RateLimiter::for('booking', fn (\Illuminate\Http\Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(5)
             ->by($request->ip())

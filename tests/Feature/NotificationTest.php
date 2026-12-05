@@ -115,7 +115,7 @@ class NotificationTest extends TestCase
     public function test_mail_tester_sends_with_log_mailer(): void
     {
         Mail::fake();
-        config(['mail.default' => 'log']);
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'smtp.gmail.com', 'mail.mailers.smtp.username' => 'owner@gmail.com']);
 
         $this->assertTrue(MailTester::send('owner@gmail.com')['ok']);
     }

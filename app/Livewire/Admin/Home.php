@@ -50,6 +50,9 @@ class Home extends Component
     {
         $alerts = [];
         if ($user->can('settings.manage')) {
+            if (settings('mail.enabled', true) && ! \App\Support\MailTester::configured()) {
+                $alerts[] = ['tone' => 'warn', 'text' => __('admin.mail.env_missing'), 'url' => \Illuminate\Support\Facades\Route::has('admin.settings') ? route('admin.settings', ['tab' => 'mail']) : null];
+            }
             if (! array_filter((array) settings('mail.recipients', []))) {
                 $alerts[] = ['tone' => 'warn', 'text' => __('admin.home.alert_no_recipients'), 'url' => \Illuminate\Support\Facades\Route::has('admin.settings') ? route('admin.settings', ['tab' => 'mail']) : null];
             }

@@ -66,6 +66,26 @@ class Index extends Component
         ], [], ['form.name' => __('admin.users.f.name'), 'form.email' => __('admin.users.f.email'), 'form.password' => __('admin.users.f.password'), 'form.role' => __('admin.users.f.role')]);
 
         $user = $this->editingId ? User::findOrFail($this->editingId) : new User;
+        $actor = auth()->user();
+
+        // Only a super admin can create, promote or edit super admins, or change their own role.
+        if (! $actor->hasRole('super-admin')) {
+            if ($user->exists && $user->hasRole('super-admin')) {
+                $this->addError('form.email', __('admin.users.super_only'));
+
+                return;
+            }
+            if ($this->form['role'] === 'super-admin') {
+                $this->addError('form.role', __('admin.users.super_only'));
+
+                return;
+            }
+            if ($user->exists && $user->id === $actor->id && $this->form['role'] !== $user->getRoleNames()->first()) {
+                $this->addError('form.role', __('admin.users.own_role'));
+
+                return;
+            }
+        }
 
         if ($user->exists && $this->form['role'] !== 'super-admin' && $this->isLastSuperAdmin($user)) {
             $this->addError('form.role', __('admin.users.last_super_admin'));

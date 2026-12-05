@@ -24,11 +24,14 @@ class Index extends Component
 {
     use AuthorizesPermission, WithFileUploads, WithToast;
 
-    public const TABS = ['general', 'contact', 'site-design', 'admin-design', 'login', 'mail', 'seo', 'sitemap', 'performance'];
+    public const TABS = ['general', 'contact', 'booking', 'site-design', 'admin-design', 'login', 'mail', 'seo', 'sitemap', 'performance'];
+
+    /** Booking form option lists edited one item per line, per language. */
+    public const BOOKING_LISTS = ['days', 'times', 'guests', 'bride_extras'];
 
     /** Setting groups edited on each tab ("seo.robots" lives on the sitemap tab). */
     protected const GROUPS = [
-        'general' => ['general'], 'contact' => ['contact'], 'site-design' => ['design'], 'admin-design' => ['admin'],
+        'general' => ['general'], 'contact' => ['contact'], 'booking' => [], 'site-design' => ['design'], 'admin-design' => ['admin'],
         'login' => ['login'], 'mail' => ['mail', 'spam'], 'seo' => ['seo'], 'sitemap' => [], 'performance' => ['performance'],
     ];
 
@@ -52,6 +55,8 @@ class Index extends Component
     public array $s = [];
 
     public array $files = [];
+
+    public array $lists = [];
 
     public string $testTo = '';
 
@@ -82,6 +87,11 @@ class Index extends Component
         }
         $s['mail']['recipients'] = array_values((array) ($s['mail']['recipients'] ?? []));
         $this->s = $s;
+
+        foreach (self::BOOKING_LISTS as $list) {
+            $v = (array) settings('booking.'.$list, $defaults['booking.'.$list]);
+            $this->lists[$list] = ['ar' => implode("\n", (array) ($v['ar'] ?? [])), 'en' => implode("\n", (array) ($v['en'] ?? []))];
+        }
     }
 
     public function setTab(string $tab): void
@@ -143,6 +153,7 @@ class Index extends Component
                 's.seo.business.hours' => ['nullable', 'string', 'max:200'],
             ],
             'sitemap' => ['s.seo.robots' => ['required', 'string', 'max:5000']],
+            'booking' => collect(self::BOOKING_LISTS)->flatMap(fn ($l) => ["lists.$l.ar" => ['required', 'string', 'max:1000'], "lists.$l.en" => ['nullable', 'string', 'max:1000']])->all(),
             'performance' => ['s.performance.page_cache' => $bool, 's.performance.image_quality' => ['required', 'integer', 'min:50', 'max:95']],
             default => [],
         };
@@ -185,6 +196,12 @@ class Index extends Component
                     continue;
                 }
                 $values["$group.$key"] = $value;
+            }
+        }
+        if ($tab === 'booking') {
+            foreach (self::BOOKING_LISTS as $list) {
+                $split = fn ($text) => array_values(array_slice(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 40), preg_split('/\R/u', (string) $text))), 0, 12));
+                $values['booking.'.$list] = ['ar' => $split($this->lists[$list]['ar'] ?? ''), 'en' => $split($this->lists[$list]['en'] ?? '')];
             }
         }
         if ($tab === 'sitemap') {
@@ -294,10 +311,24 @@ class Index extends Component
     public function addRedirect(): void
     {
         $this->ensureCan('settings.manage');
-        $this->redirect['from'] = '/'.ltrim(trim((string) $this->redirect['from']), '/') === '/' ? '' : rtrim(trim((string) $this->redirect['from']), '/');
+        $from = rtrim(rawurldecode(trim((string) $this->redirect['from'])), '/');
+        $this->redirect['from'] = $from;
+        $this->redirect['to'] = trim((string) $this->redirect['to']);
+        $login = '/'.settings('login.path', 'admin');
         $this->validate([
-            'redirect.from' => ['required', 'string', 'max:255', 'regex:~^/[^\s?#]+$~', Rule::unique('redirects', 'from'), Rule::notIn(['/dashboard', '/booking'])],
-            'redirect.to' => ['required', 'string', 'max:500', 'regex:~^(/[^\s]*|https?://[^\s]+)$~', 'different:redirect.from'],
+            'redirect.from' => ['required', 'string', 'max:255', 'regex:~^/[^\s?#]+$~', Rule::unique('redirects', 'from'), Rule::notIn(['/dashboard', '/booking', $login]),
+                function ($attr, $value, $fail) use ($login) {
+                    if (str_starts_with($value, '/dashboard/') || str_starts_with($value, $login.'/')) {
+                        $fail(__('admin.settings.redirect_reserved'));
+                    }
+                }],
+            'redirect.to' => ['required', 'string', 'max:500', 'regex:~^(/[^\s]*|https?://[^\s]+)$~', 'different:redirect.from',
+                function ($attr, $value, $fail) use ($from) {
+                    // /a → /b while /b → /a already exists would loop forever.
+                    if (Redirect::where('from', rtrim(rawurldecode($value), '/'))->where('to', $from)->exists()) {
+                        $fail(__('admin.settings.redirect_loop'));
+                    }
+                }],
             'redirect.code' => ['required', Rule::in([301, 302])],
         ], [], ['redirect.from' => __('admin.settings.f.redirect_from'), 'redirect.to' => __('admin.settings.f.redirect_to')]);
 
@@ -337,7 +368,7 @@ class Index extends Component
     {
         return view('livewire.admin.settings.index', [
             'redirects' => $this->tab === 'sitemap' ? Redirect::latest('id')->get() : collect(),
-            'mailConfigured' => config('mail.default') !== 'smtp' || filled(config('mail.mailers.smtp.username')),
+            'mailConfigured' => MailTester::configured(),
         ])->title(__('admin.nav.settings'));
     }
 }

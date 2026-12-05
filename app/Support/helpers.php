@@ -44,6 +44,10 @@ if (! function_exists('site_link')) {
         }
         if (str_starts_with($link, 'route:')) {
             [$name, $hash] = array_pad(explode('#', substr($link, 6), 2), 2, null);
+            // A link to a page that doesn't exist must never break the site.
+            if (! \Illuminate\Support\Facades\Route::has((string) $name)) {
+                return '#';
+            }
 
             return \App\Support\Locale::route($name).($hash ? '#'.$hash : '');
         }

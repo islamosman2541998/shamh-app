@@ -16,7 +16,16 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable, SoftDeletes;
+    use HasFactory, Notifiable, SoftDeletes;
+    use HasRoles {
+        hasPermissionTo as protected roleHasPermissionTo;
+    }
+
+    /** A switched-off account holds no permission, whatever its role. */
+    public function hasPermissionTo($permission, $guardName = null): bool
+    {
+        return (bool) $this->is_active && $this->roleHasPermissionTo($permission, $guardName);
+    }
 
     protected function casts(): array
     {

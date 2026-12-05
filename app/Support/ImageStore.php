@@ -28,23 +28,49 @@ class ImageStore
 
     public static function store(UploadedFile $file, string $dir): string
     {
+        self::ensureMemory('256M'); // a decoded 12 MP phone photo needs ~50 MB per copy
+
         $manager = ImageManager::usingDriver(Driver::class);
         $image = $manager->decodePath($file->getRealPath())->orient();
         $w = $image->width();
         $h = $image->height();
 
         $base = trim($dir, '/').'/'.Str::lower((string) Str::ulid()).'_'.$w.'x'.$h;
-        $quality = (int) settings('performance.image_quality', 80);
+        $quality = max(1, min(100, (int) settings('performance.image_quality', 80)));
 
-        foreach (self::widthsFor($w) as $width) {
-            $variant = (clone $image)->scaleDown(width: $width);
-            Storage::disk(self::DISK)->put(
-                "$base-$width.webp",
-                (string) $variant->encode(new WebpEncoder(quality: max(1, min(100, $quality)), strip: true))
-            );
+        // Largest first, each smaller copy derived from the previous one: never two full-size copies in memory.
+        $widths = array_reverse(self::widthsFor($w));
+        foreach ($widths as $width) {
+            $image->scaleDown(width: $width);
+            Storage::disk(self::DISK)->put("$base-$width.webp", (string) $image->encode(new WebpEncoder(quality: $quality, strip: true)));
         }
 
         return $base;
+    }
+
+    /** Raise memory_limit to at least $min (never lowers it; -1 = unlimited stays). */
+    public static function ensureMemory(string $min): void
+    {
+        $current = self::bytes((string) ini_get('memory_limit'));
+        if ($current !== -1 && $current < self::bytes($min)) {
+            @ini_set('memory_limit', $min);
+        }
+    }
+
+    public static function bytes(string $value): int
+    {
+        $value = trim($value);
+        if ($value === '-1') {
+            return -1;
+        }
+        $n = (int) $value;
+
+        return match (strtolower(substr($value, -1))) {
+            'g' => $n * 1024 ** 3,
+            'm' => $n * 1024 ** 2,
+            'k' => $n * 1024,
+            default => $n,
+        };
     }
 
     /** @return array<string, string> width => path, for a stored base */

@@ -42,7 +42,8 @@ class Profile extends Component
         ], [], ['form.name' => __('admin.users.f.name'), 'form.email' => __('admin.users.f.email')]);
 
         $localeChanged = $u->locale !== $this->form['locale'];
-        $data = $this->form;
+        // Only the fields this screen edits; never trust the whole client-side array.
+        $data = \Illuminate\Support\Arr::only($this->form, ['name', 'email', 'locale', 'theme']);
         if ($this->avatar) {
             $data['avatar'] = ImageStore::store($this->avatar, 'avatars');
             ImageStore::delete($u->avatar);

@@ -89,7 +89,8 @@ class AdminUsersTest extends TestCase
         $second = User::factory()->create()->givePermissionTo('users.manage');
         $this->actingAs($second);
         Livewire::test(Users::class)->call('delete', $this->admin->id)->assertDispatched('toast', type: 'error');
-        Livewire::test(Users::class)->call('edit', $this->admin->id)->set('form.role', 'editor')->call('save')->assertHasErrors('form.role');
+        // a non-super-admin is now refused before the last-super-admin check even runs
+        Livewire::test(Users::class)->call('edit', $this->admin->id)->set('form.role', 'editor')->call('save')->assertHasErrors('form.email');
 
         $this->assertTrue($this->admin->fresh()->hasRole('super-admin'));
         $this->assertNull($this->admin->fresh()->deleted_at);
