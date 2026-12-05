@@ -12,7 +12,12 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(\App\Support\Settings::class);
-        $this->app->scoped(\App\Support\SiteData::class);
+        // One SiteData (with its memoised queries) per HTTP request.
+        $this->app->bind(\App\Support\SiteData::class, function ($app) {
+            $request = $app['request'];
+
+            return $request->attributes->get('siteData') ?? tap(new \App\Support\SiteData, fn ($d) => $request->attributes->set('siteData', $d));
+        });
     }
 
     /**

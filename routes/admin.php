@@ -34,3 +34,8 @@ Route::middleware('permission:pages.edit')->group(function () {
     Route::livewire('/pages/{page:key}', \App\Livewire\Admin\Pages\Edit::class)->name('pages.edit');
 });
 Route::livewire('/settings', \App\Livewire\Admin\Settings\Index::class)->middleware('permission:settings.manage')->name('settings');
+Route::livewire('/users', \App\Livewire\Admin\Users\Index::class)->middleware('permission:users.manage')->name('users.index');
+Route::livewire('/roles', \App\Livewire\Admin\Roles\Index::class)->middleware('permission:roles.manage')->name('roles.index');
+Route::livewire('/activity-log', \App\Livewire\Admin\ActivityLog\Index::class)->middleware('permission:logs.view')->name('logs.index');
+Route::livewire('/trash', \App\Livewire\Admin\Trash\Index::class)->middleware('permission:trash.manage')->name('trash.index');
+Route::livewire('/profile', \App\Livewire\Admin\Profile::class)->name('profile');
