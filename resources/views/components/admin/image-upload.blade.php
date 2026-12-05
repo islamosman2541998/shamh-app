@@ -1,5 +1,5 @@
 {{-- Drag & drop image field. wire:model a TemporaryUploadedFile property; :current is the stored base. --}}
-@props(['model', 'current' => null, 'label' => null, 'hint' => null, 'remove' => null, 'aspect' => 'aspect-[16/10]'])
+@props(['model', 'current' => null, 'label' => null, 'hint' => null, 'remove' => null, 'aspect' => 'aspect-[16/10]', 'dark' => false, 'contain' => false])
 @php
     $upload = data_get($this, $model);
     $preview = $upload && method_exists($upload, 'temporaryUrl') ? rescue(fn () => $upload->temporaryUrl(), null, false) : \App\Support\ImageStore::url($current, 960);
@@ -8,10 +8,10 @@
 <div x-data="{ over: false }">
   @if ($label)<p class="label">{{ $label }}</p>@endif
   <label for="{{ $id }}" class="relative block {{ $aspect }} rounded-2xl border-2 border-dashed overflow-hidden cursor-pointer transition"
-         :class="over ? 'border-brand bg-brand-soft' : 'border-line bg-surface-2 hover:border-brand'"
+         :class="over ? 'border-brand bg-brand-soft' : 'border-line {{ $dark ? 'bg-[#3B3128]' : 'bg-surface-2' }} hover:border-brand'"
          @dragover.prevent="over = true" @dragleave.prevent="over = false" @drop.prevent="over = false; $refs.file.files = $event.dataTransfer.files; $refs.file.dispatchEvent(new Event('change', { bubbles: true }))">
     @if ($preview)
-      <img src="{{ $preview }}" alt="" class="absolute inset-0 size-full object-cover">
+      <img src="{{ $preview }}" alt="" class="absolute inset-0 size-full {{ $contain ? 'object-contain p-4' : 'object-cover' }}">
       <span class="absolute bottom-2 start-2 chip bg-surface/90 text-ink"><x-admin.icon name="edit" class="size-3.5"/>{{ __('admin.form.change_image') }}</span>
     @else
       <span class="absolute inset-0 grid place-items-center text-center p-4 text-muted">

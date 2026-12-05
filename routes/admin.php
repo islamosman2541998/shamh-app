@@ -33,3 +33,4 @@ Route::middleware('permission:pages.edit')->group(function () {
     Route::livewire('/pages', \App\Livewire\Admin\Pages\Index::class)->name('pages.index');
     Route::livewire('/pages/{page:key}', \App\Livewire\Admin\Pages\Edit::class)->name('pages.edit');
 });
+Route::livewire('/settings', \App\Livewire\Admin\Settings\Index::class)->middleware('permission:settings.manage')->name('settings');
