@@ -34,10 +34,10 @@ class SettingsSeeder extends Seeder
             'contact.snapchat' => 'shamh5132',
             'contact.instagram' => '',
             'contact.tiktok' => '',
-            'contact.address' => ['ar' => 'الضيافة، مجمع العطاف', 'en' => 'Al Diyafa, Al Attaf Complex'],
-            // Temporary location (Riyadh) until the centre's real Google Maps pin is added in Settings → Contact.
-            'contact.map_url' => 'https://www.google.com/maps/search/?api=1&query=24.7114,46.6744',
-            'contact.map_embed' => 'https://maps.google.com/maps?q=24.7114,46.6744&z=15&output=embed',
+            // The centre's location lives in LocationSeeder (also runnable alone on the live site).
+            'contact.address' => LocationSeeder::ADDRESS,
+            'contact.map_url' => LocationSeeder::mapUrl(),
+            'contact.map_embed' => LocationSeeder::mapEmbed(),
             'contact.hours' => [
                 'ar' => 'راسلينا على واتساب لمعرفة الأوقات المتاحة.',
                 'en' => 'Message us on WhatsApp to check available times.',
@@ -120,11 +120,7 @@ class SettingsSeeder extends Seeder
                 'name' => ['ar' => 'مركز شامة سبا للسيدات', 'en' => 'Shamh Spa for Women'],
                 'type' => 'DaySpa',
                 'phone' => '+966505595750',
-                'address' => ['ar' => 'الضيافة، مجمع العطاف', 'en' => 'Al Diyafa, Al Attaf Complex'],
-                'city' => 'الرياض',
-                'country' => 'SA',
-                'lat' => '24.7114',
-                'lng' => '46.6744',
+                ...LocationSeeder::business(),
                 'hours' => '',
             ],
             'seo.sitemap_generated_at' => null,
