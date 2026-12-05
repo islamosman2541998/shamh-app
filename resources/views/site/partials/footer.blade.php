@@ -14,10 +14,10 @@
           @if (settings('contact.phone'))<a href="tel:{{ settings('contact.phone') }}" aria-label="{{ __('site.footer.call') }}"><svg><use href="#phone"/></svg></a>@endif
         </div>
       </div>
-      <div><h4>{{ __('site.footer.pages') }}</h4><ul>
+      <div><h2 class="fh">{{ __('site.footer.pages') }}</h2><ul>
         @foreach ($footerMenu as $item)<li><a href="{{ $item->url() }}">{{ $item->label }}</a></li>@endforeach
       </ul></div>
-      <div><h4>{{ __('site.footer.contact') }}</h4><ul>
+      <div><h2 class="fh">{{ __('site.footer.contact') }}</h2><ul>
         @if ($wa)<li><a href="{{ \App\Support\WhatsApp::url() }}" target="_blank" rel="noopener"><bdi dir="ltr">{{ \App\Support\Phone::display($wa) }}</bdi></a></li>@endif
         @if ($snap)<li><a href="https://www.snapchat.com/add/{{ $snap }}" target="_blank" rel="noopener">{{ $snap }}</a></li>@endif
         <li><a href="{{ lroute('site.contact') }}#map">{{ t_field(settings('contact.address')) }}</a></li>

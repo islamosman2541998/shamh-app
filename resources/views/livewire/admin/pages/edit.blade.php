@@ -10,8 +10,8 @@
     <x-slot:actions><a href="{{ lroute('site.'.$page->key) }}" target="_blank" rel="noopener" class="btn btn-outline"><x-admin.icon name="external"/>{{ __('admin.pages.preview') }}</a></x-slot:actions>
   </x-admin.page-header>
 
-  <div class="grid xl:grid-cols-[1.4fr_1fr] gap-4 items-start">
-    <section>
+  <div class="grid grid-cols-1 xl:grid-cols-[1.4fr_1fr] gap-4 items-start">
+    <section class="min-w-0">
       <h3 class="font-extrabold mb-3">{{ __('admin.pages.sections') }}</h3>
       <ul class="space-y-2" wire:sort="sortItem">
         @foreach ($sections as $s)
@@ -37,7 +37,7 @@
       <p class="hint mt-2">{{ __('admin.pages.sort_hint') }}</p>
     </section>
 
-    <form wire:submit="saveSeo" x-data="dirty">
+    <form wire:submit="saveSeo" x-data="dirty" class="min-w-0">
       <x-admin.card :title="__('admin.seo.title')" :subtitle="__('admin.seo.subtitle')">
         <div class="space-y-4" x-data="{ get title() { return $wire.seo.title.ar }, get desc() { return $wire.seo.description.ar } }">
           <x-admin.google-preview :url="lroute('site.'.$page->key, [], 'ar')" />

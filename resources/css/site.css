@@ -12,7 +12,7 @@
   --sand:#EFE6DB;
   --gold:#B89C78;
   --ink:#2F271F;
-  --muted:#7D7063;
+  --muted:#6B5F53;
   --white:#FFFFFF;
   --sh-sm:0 6px 18px -8px rgba(59,49,40,.18);
   --sh:0 18px 45px -18px rgba(59,49,40,.28);
@@ -139,7 +139,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .f-ic{width:58px;height:58px;border-radius:18px;background:var(--sand);color:var(--taupe);display:grid;place-items:center;margin-bottom:18px;transition:background .4s,color .4s,transform .4s var(--ease)}
 .f-ic svg{width:28px;height:28px}
 .f-card:hover .f-ic{background:var(--taupe);color:var(--white);transform:rotate(-6deg)}
-.f-card h3{font-size:20px;font-weight:700;color:var(--deep);margin-bottom:6px}
+.f-card h3,.f-card h2{font-size:20px;font-weight:700;color:var(--deep);margin-bottom:6px}
 .f-card p{font-size:15px;color:var(--muted);line-height:1.75}
 
 /* ================= ABOUT ================= */
@@ -263,7 +263,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .footer .top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:60px;padding-bottom:50px;border-bottom:1px solid rgba(255,255,255,.1)}
 .footer .logo{height:70px;margin-bottom:18px}
 .footer p{font-size:15px;max-width:340px}
-.footer h4{color:var(--white);font-size:17px;font-weight:700;margin-bottom:16px}
+.footer h4,.footer .fh{color:var(--white);font-size:17px;font-weight:700;margin-bottom:16px}
 .footer ul{list-style:none;display:grid;gap:10px;font-size:15px}
 .footer ul a{transition:color .3s}
 .footer ul a:hover{color:var(--white)}
@@ -271,7 +271,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .socials a{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;transition:background .3s,transform .3s var(--ease)}
 .socials a:hover{background:var(--taupe);transform:translateY(-3px)}
 .socials svg{width:20px;height:20px}
-.footer .bot{display:flex;justify-content:space-between;padding-top:26px;font-size:14px;color:rgba(255,255,255,.5)}
+.footer .bot{display:flex;justify-content:space-between;padding-top:26px;font-size:14px;color:rgba(255,255,255,.68)}
 
 /* floating whatsapp */
 .fab{position:fixed;inset-inline-end:28px;bottom:28px;z-index:90;width:62px;height:62px;border-radius:50%;background:var(--taupe);color:var(--white);display:grid;place-items:center;box-shadow:0 16px 34px -12px rgba(59,49,40,.7);transition:transform .35s var(--ease)}
@@ -323,7 +323,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .f-grid{grid-template-columns:1fr 1fr;gap:14px}
   .f-card{padding:22px 18px}
   .f-ic{width:48px;height:48px;border-radius:14px}
-  .f-card h3{font-size:17px}
+  .f-card h3,.f-card h2{font-size:17px}
   .f-card p{font-size:13px}
   .about .wrap{grid-template-columns:1fr;gap:50px}
   .collage{height:400px}

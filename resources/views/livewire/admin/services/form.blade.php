@@ -2,7 +2,7 @@
   <a href="{{ route('admin.services.index') }}" wire:navigate class="inline-flex items-center gap-1 text-sm font-bold text-muted hover:text-ink mb-3"><x-admin.icon name="chevron" class="size-4 ltr:rotate-180"/>{{ __('admin.nav.services') }}</a>
   <x-admin.page-header :title="$service ? __('admin.services.edit_title') : __('admin.services.create_title')" :subtitle="$service?->getTranslation('name', 'ar')" />
 
-  <form wire:submit="save" x-data="dirty" class="grid lg:grid-cols-[1.5fr_1fr] gap-4 items-start">
+  <form wire:submit="save" x-data="dirty" class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-4 items-start">
     <div class="space-y-4">
       <x-admin.card :title="__('admin.services.basics')">
         <div class="space-y-4">

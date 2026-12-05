@@ -7,7 +7,7 @@
     </x-slot:actions>
   </x-admin.page-header>
 
-  <div class="grid lg:grid-cols-[1.4fr_1fr] gap-4 items-start">
+  <div class="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-4 items-start">
     <x-admin.card :title="__('admin.requests.details')">
       @php
         $rows = array_filter([
