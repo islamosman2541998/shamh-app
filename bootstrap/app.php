@@ -20,10 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'english' => \App\Http\Middleware\EnsureEnglishEnabled::class,
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'admin.locale' => \App\Http\Middleware\SetAdminLocale::class,
+            'maintenance' => \App\Http\Middleware\SiteMaintenance::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));
+        // Runs before routing so old links that no longer exist can still be redirected.
+        $middleware->prepend(\App\Http\Middleware\HandleRedirects::class);
         // Public booking form: pages are fully cached, so a per-session CSRF token cannot be embedded.
         // The endpoint is protected by a honeypot, a 5/min rate limit and optional captcha instead.
         $middleware->validateCsrfTokens(except: ['booking']);
