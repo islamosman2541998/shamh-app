@@ -29,3 +29,7 @@ Route::middleware('permission:services.manage')->group(function () {
 Route::livewire('/faqs', \App\Livewire\Admin\Faqs\Index::class)->middleware('permission:faqs.manage')->name('faqs.index');
 Route::livewire('/gallery', \App\Livewire\Admin\Gallery\Index::class)->middleware('permission:gallery.manage')->name('gallery.index');
 Route::livewire('/menus', \App\Livewire\Admin\Menus\Index::class)->middleware('permission:menus.manage')->name('menus.index');
+Route::middleware('permission:pages.edit')->group(function () {
+    Route::livewire('/pages', \App\Livewire\Admin\Pages\Index::class)->name('pages.index');
+    Route::livewire('/pages/{page:key}', \App\Livewire\Admin\Pages\Edit::class)->name('pages.edit');
+});

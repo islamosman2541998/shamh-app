@@ -78,6 +78,7 @@
 
 @layer base {
     html { -webkit-text-size-adjust: 100%; }
+    html, body { overflow-x: clip; }
     body { @apply bg-bg text-ink font-sans antialiased; font-size: 15px; line-height: 1.7; }
     :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
     [x-cloak] { display: none !important; }
