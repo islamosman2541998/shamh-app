@@ -65,6 +65,21 @@ Changing the sign-in path or the password-reset switch clears the route cache au
 
 Behind Cloudflare (or any reverse proxy) set `TRUSTED_PROXIES=*` in `.env`; otherwise every visitor looks like the proxy's IP and they share the 5-requests-per-minute booking limit.
 
+## Updating the live site
+
+After every `git pull` on the server, run:
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize:clear
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+`optimize:clear` throws away caches built with an older `.env`. Always (re)build the caches **after** `.env` and `APP_KEY` are final.
+
+Livewire's script is served as a static file from `public/vendor/livewire` (committed to the repo), so the dashboard works even if the route cache and `APP_KEY` ever disagree. `composer update` re-publishes it automatically.
+
 ## Performance
 
 - Public pages are served from a full-page cache (`App\Http\Middleware\CachePage`), flushed automatically on every dashboard save (`SiteContentChanged` → `FlushSiteCache`). Switch: Settings → Performance, or `PAGE_CACHE_ENABLED=false`.

@@ -138,4 +138,15 @@ class AdminShellTest extends TestCase
         Livewire::test(NotificationBell::class)->assertSee('هند')->assertSet('unread', 1)
             ->call('markAllRead')->assertSet('unread', 0);
     }
+
+    public function test_dashboard_loads_livewire_from_the_published_static_file(): void
+    {
+        // A static file works on any host; the hashed /livewire-xxxx/ route depends on APP_KEY and the route cache.
+        $this->as('super-admin');
+
+        $html = $this->get(route('admin.home'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('~src="[^"]*/vendor/livewire/livewire(\.min)?\.js~', $html);
+        $this->assertDoesNotMatchRegularExpression('~src="[^"]*/livewire-[0-9a-f]{8}/livewire~', $html);
+    }
 }
