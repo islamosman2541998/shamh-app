@@ -1,58 +1,86 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# شامة — Shamh website & dashboard
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Bilingual (Arabic default / English) website for **Shamh Spa for Women**, with a custom dashboard that controls every text, image, section, service, setting and SEO field. Booking requests are saved, notified in the dashboard and by email, then handed to WhatsApp.
 
-## About Laravel
+- Spec: `D:\laragon\www\shamh\docs\superpowers\specs\2026-12-05-shamh-laravel-site-design.md`
+- Approved design mockups: `D:\laragon\www\shamh\mockups\`
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Laravel 13 · PHP 8.3 · MySQL 8 · Livewire 4 + Alpine (dashboard only) · Tailwind CSS v4 (dashboard only) · plain CSS/JS for the public site · spatie/laravel-translatable · spatie/laravel-permission · intervention/image (WebP).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install
+cp .env.example .env        # then fill DB_*, ADMIN_* and MAIL_* (see below)
+php artisan key:generate
+php artisan migrate --seed  # settings, roles, first admin, all site content
+php artisan storage:link
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Sign in at `/admin` (the path can be changed in **Settings → Sign-in page**) with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
 
-## Contributing
+## Email (Gmail)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Sending details live **only** in `.env`. The dashboard stores just the addresses that receive requests (**Settings → Email & notifications**), with a "Send test email" button.
 
-## Code of Conduct
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your.address@gmail.com
+MAIL_PASSWORD=xxxxxxxxxxxxxxxx   # a Google App Password, not the account password
+MAIL_FROM_ADDRESS=your.address@gmail.com
+MAIL_FROM_NAME="شامة"
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+To create an App Password: Google Account → Security → 2-Step Verification (must be on) → App passwords → create one for "Mail". Paste the 16 characters without spaces.
 
-## Security Vulnerabilities
+Emails are sent after the visitor's page has responded, so no queue worker is needed (works on shared hosting). If sending fails, the request is still saved, the error is shown on the dashboard home and in the activity log.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Deploying
 
-## License
+1. Upload the project; point the domain's document root to `public/`.
+2. `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain`, database and mail details.
+3. Run:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   php artisan migrate --force
+   php artisan storage:link
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+   (Run `php artisan db:seed --force` once on a fresh database.)
+4. Build assets locally with `npm run build` and upload `public/build` if the server has no Node.
+5. In Google Search Console, add `https://your-domain/sitemap.xml`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Changing the sign-in path or the password-reset switch clears the route cache automatically.
+
+## Performance
+
+- Public pages are served from a full-page cache (`App\Http\Middleware\CachePage`), flushed automatically on every dashboard save (`SiteContentChanged` → `FlushSiteCache`). Switch: Settings → Performance, or `PAGE_CACHE_ENABLED=false`.
+- Uploaded images become WebP at 480/960/1600 px with `srcset`; the main image is preloaded.
+- Fonts are self-hosted (`@fontsource`), only the chosen family is loaded.
+- `public/.htaccess` adds compression and long cache headers for hashed assets.
+
+## Tests
+
+```bash
+php artisan test
+```
+
+## Where things are
+
+| Area | Location |
+|---|---|
+| Site routes (ar + `/en`) | `routes/web.php` |
+| Dashboard routes | `routes/admin.php` (prefix `/dashboard`) |
+| Page section schemas (what each section's editor shows) | `config/sections.php` |
+| Default settings | `database/seeders/SettingsSeeder.php` |
+| Initial content (from the mockups) | `database/seeders/ContentSeeder.php` |
+| Site views | `resources/views/site` |
+| Dashboard screens | `app/Livewire/Admin`, `resources/views/livewire/admin` |
+| Dashboard design system (toast, toggle, modal, table, fields) | `resources/views/components/admin`, `resources/css/admin.css`, `resources/js/admin.js` |

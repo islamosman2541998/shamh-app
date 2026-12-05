@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => \App\Http\Middleware\EnsureUserIsActive::class,
             'admin.locale' => \App\Http\Middleware\SetAdminLocale::class,
             'maintenance' => \App\Http\Middleware\SiteMaintenance::class,
+            'page.cache' => \App\Http\Middleware\CachePage::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
         ]);

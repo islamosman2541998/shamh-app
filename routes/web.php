@@ -20,8 +20,8 @@ $siteRoutes = function () {
     Route::get('/contact', [PageController::class, 'show'])->defaults('page', 'contact')->name('site.contact');
 };
 
-Route::middleware(['locale:ar', 'maintenance'])->group($siteRoutes);
-Route::prefix('en')->name('en.')->middleware(['locale:en', 'english', 'maintenance'])->group($siteRoutes);
+Route::middleware(['locale:ar', 'maintenance', 'page.cache'])->group($siteRoutes);
+Route::prefix('en')->name('en.')->middleware(['locale:en', 'english', 'maintenance', 'page.cache'])->group($siteRoutes);
 
 // For search engines (always available, even in maintenance mode).
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
