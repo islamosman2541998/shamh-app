@@ -1,8 +1,11 @@
 <div class="space-y-4">
-  <div @class(['flex items-start gap-3 rounded-2xl border px-4 py-3', 'bg-ok-soft text-ok border-ok/30' => $mailConfigured, 'bg-warn-soft text-warn border-warn/30' => ! $mailConfigured])>
-    <x-admin.icon :name="$mailConfigured ? 'check' : 'alert'" class="mt-0.5"/>
-    <div class="text-sm leading-6"><p class="font-bold">{{ $mailConfigured ? __('admin.mail.env_ok') : __('admin.mail.env_missing') }}</p><p>{{ __('admin.mail.env_hint') }}</p></div>
-  </div>
+  {{-- Shown only when email is NOT set up in .env (otherwise request emails would be lost silently). --}}
+  @unless ($mailConfigured)
+    <div class="flex items-start gap-3 rounded-2xl border px-4 py-3 bg-warn-soft text-warn border-warn/30" role="alert">
+      <x-admin.icon name="alert" class="mt-0.5"/>
+      <div class="text-sm leading-6"><p class="font-bold">{{ __('admin.mail.env_missing') }}</p><p>{{ __('admin.mail.env_hint') }}</p></div>
+    </div>
+  @endunless
 
   <form wire:submit="save('mail')" x-data="dirty" class="space-y-4">
     <x-admin.card :title="__('admin.settings.recipients')" :subtitle="__('admin.settings.recipients_hint')">

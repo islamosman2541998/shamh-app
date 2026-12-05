@@ -149,4 +149,25 @@ class AdminShellTest extends TestCase
         $this->assertMatchesRegularExpression('~src="[^"]*/vendor/livewire/livewire(\.min)?\.js~', $html);
         $this->assertDoesNotMatchRegularExpression('~src="[^"]*/livewire-[0-9a-f]{8}/livewire~', $html);
     }
+
+    public function test_language_button_has_a_clear_label(): void
+    {
+        $u = $this->as('reception');
+
+        $this->get(route('admin.home'))->assertSee('data-lang-switch', false)->assertSeeInOrder(['data-lang-switch', 'English'], false);
+
+        $u->update(['locale' => 'en']);
+        $this->get(route('admin.home'))->assertSeeInOrder(['data-lang-switch', 'العربية'], false);
+    }
+
+    public function test_mail_box_shows_only_when_email_is_not_configured(): void
+    {
+        $this->as('super-admin');
+
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'mius.it.com', 'mail.mailers.smtp.username' => 'shamh@mius.it.com']);
+        $this->get(route('admin.settings', ['tab' => 'mail']))->assertOk()->assertDontSee(__('admin.mail.env_ok'))->assertDontSee(__('admin.mail.env_hint'));
+
+        config(['mail.mailers.smtp.username' => null]);
+        $this->get(route('admin.settings', ['tab' => 'mail']))->assertSee(__('admin.mail.env_missing'));
+    }
 }

@@ -8,7 +8,12 @@
 
     <livewire:admin.notification-bell />
 
-    <a href="{{ route('admin.language', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" class="icon-btn" aria-label="{{ app()->getLocale() === 'ar' ? 'English' : 'العربية' }}" title="{{ app()->getLocale() === 'ar' ? 'English' : 'العربية' }}"><x-admin.icon name="globe"/></a>
+    @php($toEn = app()->getLocale() === 'ar')
+    <a href="{{ route('admin.language', $toEn ? 'en' : 'ar') }}" data-lang-switch lang="{{ $toEn ? 'en' : 'ar' }}" class="btn btn-outline btn-sm gap-1.5 px-3" title="{{ $toEn ? 'View the dashboard in English' : 'عرض اللوحة بالعربية' }}">
+      <x-admin.icon name="globe" class="size-4"/>
+      <span class="max-sm:hidden">{{ $toEn ? 'English' : 'العربية' }}</span>
+      <span class="sm:hidden">{{ $toEn ? 'EN' : 'ع' }}</span>
+    </a>
 
     <button type="button" class="icon-btn" @click="$store.theme.toggle()" :aria-label="$store.theme.dark ? @js(__('admin.theme.to_light')) : @js(__('admin.theme.to_dark'))" aria-label="{{ __('admin.theme.toggle') }}">
       <x-admin.icon name="moon" x-show="!$store.theme.dark"/>
