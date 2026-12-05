@@ -1,6 +1,6 @@
 {{--
   Home-page loader: the logo on the cream background, a soft light sweeping across it and a thin line filling.
-  Self-contained (inline CSS/JS) so it paints instantly. Shown at least 0.5 s (no flash), at most 1.5 s.
+  Self-contained (inline CSS/JS) so it paints instantly. Shown at least 1.5 s, at most 2.5 s.
   Switch: Settings → Site design → "Loading screen".
 --}}
 @php($loaderLogo = \App\Support\ImageStore::url(settings('design.logo_dark', 'images/brand/logo-dark.png'), 480))
@@ -14,7 +14,7 @@
   #preloader .pl-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.95) 48%,rgba(255,255,255,.95) 52%,transparent 70%) no-repeat;background-size:250% 100%;background-position:150% 0;
     -webkit-mask:var(--pl-logo) center/contain no-repeat;mask:var(--pl-logo) center/contain no-repeat;animation:plShine 1.8s ease-in-out .5s infinite}
   #preloader .pl-bar{width:120px;height:2px;border-radius:2px;background:var(--sand,#EFE6DB);overflow:hidden}
-  #preloader .pl-bar i{display:block;height:100%;width:0;background:var(--taupe,#7B6B57);border-radius:inherit;animation:plFill 1.4s cubic-bezier(.22,.61,.36,1) .2s forwards}
+  #preloader .pl-bar i{display:block;height:100%;width:0;background:var(--taupe,#7B6B57);border-radius:inherit;animation:plFill 1.6s cubic-bezier(.22,.61,.36,1) .2s forwards}
   @keyframes plIn{to{opacity:1;transform:none}}
   @keyframes plShine{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
   @keyframes plFill{to{width:100%}}
@@ -37,9 +37,9 @@
     setTimeout(function () {
       el.classList.add('is-done');
       setTimeout(function () { el.remove(); }, 650);
-    }, Math.max(0, 500 - (Date.now() - start)));
+    }, Math.max(0, 1500 - (Date.now() - start)));
   }
   window.addEventListener('load', hide);
-  setTimeout(hide, 1500); // never hold the page longer than this
+  setTimeout(hide, 2500); // never hold the page longer than this
 })();
 </script>

@@ -650,7 +650,7 @@ return [
             'timezone' => 'Timezone',
             'timezone_hint' => 'Used for every date on the site, in the dashboard and in emails.',
             'preloader' => 'Home page loading screen',
-            'preloader_hint' => 'The Shamh logo shown while the home page opens, then fades out (under two seconds).',
+            'preloader_hint' => 'The Shamh logo shown while the home page opens, then fades out (about two seconds).',
         ],
         'booking_hint' => 'The choices offered in the booking form and the bridal form.',
         'booking_services_note' => 'Services themselves are chosen in Services (the “Shown in booking form” switch on each service):',
