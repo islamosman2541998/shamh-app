@@ -39,8 +39,14 @@ class Settings
         $this->setMany([$key => $value]);
     }
 
+    /** Store without telling the site its content changed (e.g. internal status like mail.last_error). */
+    public function setQuietly(string $key, mixed $value): void
+    {
+        $this->setMany([$key => $value], false);
+    }
+
     /** @param array<string, mixed> $values */
-    public function setMany(array $values): void
+    public function setMany(array $values, bool $notify = true): void
     {
         foreach ($values as $key => $value) {
             [$group, $name] = $this->split($key);
@@ -57,7 +63,9 @@ class Settings
             \Illuminate\Support\Facades\Artisan::call('route:clear');
         }
 
-        SiteContentChanged::dispatch('settings');
+        if ($notify) {
+            SiteContentChanged::dispatch('settings');
+        }
     }
 
     /** @return array<string, mixed> keys without the group prefix */

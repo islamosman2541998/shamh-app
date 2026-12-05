@@ -59,6 +59,8 @@ Emails are sent after the visitor's page has responded, so no queue worker is ne
 
 Changing the sign-in path or the password-reset switch clears the route cache automatically.
 
+Behind Cloudflare (or any reverse proxy) set `TRUSTED_PROXIES=*` in `.env`; otherwise every visitor looks like the proxy's IP and they share the 5-requests-per-minute booking limit.
+
 ## Performance
 
 - Public pages are served from a full-page cache (`App\Http\Middleware\CachePage`), flushed automatically on every dashboard save (`SiteContentChanged` → `FlushSiteCache`). Switch: Settings → Performance, or `PAGE_CACHE_ENABLED=false`.

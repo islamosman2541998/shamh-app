@@ -103,8 +103,9 @@ class BookingTest extends TestCase
 
     public function test_plain_form_post_redirects_back_with_whatsapp_link(): void
     {
-        $this->from('/contact')->post(route('site.booking.store'), $this->general())
-            ->assertRedirect('/contact#booking')->assertSessionHas('whatsapp_url');
+        // back to the form's own page (source_page), not to whatever the Referer says
+        $this->from('https://elsewhere.test/x')->post(route('site.booking.store'), $this->general(['source_page' => 'contact']))
+            ->assertRedirect(url('/contact').'#booking')->assertSessionHas('whatsapp_url');
     }
 
     public function test_captcha_is_checked_only_when_enabled(): void

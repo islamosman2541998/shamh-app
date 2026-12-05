@@ -14,6 +14,9 @@ use Throwable;
 
 class NotifyBookingRequest
 {
+    /** Set when the last mail was queued to run after the HTTP response (lets tests see the web path). */
+    public static bool $lastSentAfterResponse = false;
+
     public function handle(BookingRequestCreated $event): void
     {
         $request = $event->request;
@@ -31,10 +34,12 @@ class NotifyBookingRequest
             return;
         }
 
-        $send = fn () => self::mail($request);
+        $id = $request->id;
+        $send = fn () => self::mail(BookingRequest::findOrFail($id));
 
         // On a web request, send after the visitor already has their response.
-        app()->runningInConsole() ? $send() : dispatch($send)->afterResponse();
+        self::$lastSentAfterResponse = request()->route() !== null;
+        self::$lastSentAfterResponse ? dispatch($send)->afterResponse() : $send();
     }
 
     public static function shouldMail(BookingRequest $request): bool
@@ -52,7 +57,7 @@ class NotifyBookingRequest
             Mail::to(array_values(array_filter((array) settings('mail.recipients', []))))->send(new BookingRequestMail($request));
         } catch (Throwable $e) {
             ActivityLogger::log('mail.failed', $request, ['error' => $e->getMessage()]);
-            settings()->set('mail.last_error', ['message' => $e->getMessage(), 'at' => now()->toIso8601String()]);
+            settings()->setQuietly('mail.last_error', ['message' => $e->getMessage(), 'at' => now()->toIso8601String()]);
         }
     }
 }

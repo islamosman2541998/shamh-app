@@ -125,6 +125,7 @@
             setTimeout(function () { window.location.href = res.body.whatsapp_url; }, 700);
             return;
           }
+          if (window.turnstile && form.querySelector('.cf-turnstile')) { try { window.turnstile.reset(form.querySelector('.cf-turnstile')); } catch (e) {} }
           if (res.status === 422 && res.body.errors) {
             Object.keys(res.body.errors).forEach(function (k) {
               var key = k.split('.')[0];

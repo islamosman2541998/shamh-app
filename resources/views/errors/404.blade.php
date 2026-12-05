@@ -1,5 +1,5 @@
 @php
-    if (str_starts_with(request()->path(), 'en/') || request()->path() === 'en') {
+    if ((str_starts_with(request()->path(), 'en/') || request()->path() === 'en') && \App\Support\Locale::englishEnabled()) {
         app()->setLocale('en');
     }
     $pageTitle = __('site.404.title');

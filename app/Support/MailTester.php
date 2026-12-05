@@ -31,11 +31,11 @@ class MailTester
             Mail::raw(__('admin.mail.test_body'), function ($m) use ($to) {
                 $m->to($to)->subject(__('admin.mail.test_subject'));
             });
-            settings()->set('mail.last_error', null);
+            settings()->setQuietly('mail.last_error', null);
 
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
-            settings()->set('mail.last_error', ['message' => $e->getMessage(), 'at' => now()->toIso8601String()]);
+            settings()->setQuietly('mail.last_error', ['message' => $e->getMessage(), 'at' => now()->toIso8601String()]);
 
             return ['ok' => false, 'error' => $e->getMessage()];
         }

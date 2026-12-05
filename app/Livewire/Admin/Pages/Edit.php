@@ -181,18 +181,18 @@ class Edit extends Component
         $data = $this->data;
 
         foreach ($this->uploads as $key => $file) {
-            if (! $file) {
-                continue;
-            }
-            $path = str_replace('__', '.', $key);
-            $previous = data_get($data, $path);
-            data_set($data, $path, ImageStore::store($file, 'pages'));
-            if ($previous && ! ImageStore::isRemote($previous)) {
-                ImageStore::delete($previous);
+            if ($file) {
+                data_set($data, str_replace('__', '.', $key), ImageStore::store($file, 'pages'));
             }
         }
 
         $section->update(['data' => $data]);
+
+        // Delete only images that were stored for this section and are no longer used by it.
+        $images = fn (array $d) => collect(\Illuminate\Support\Arr::dot($d))->filter(fn ($v) => is_string($v) && ImageStore::size($v) !== null)->values()->all();
+        foreach (array_diff($images($old), $images($data)) as $gone) {
+            ImageStore::delete($gone);
+        }
         ActivityLogger::log('update', $section, ['section' => $this->page->key.'.'.$this->editingKey]);
 
         $this->uploads = [];

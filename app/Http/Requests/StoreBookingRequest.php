@@ -11,6 +11,15 @@ use Illuminate\Validation\Validator;
 
 class StoreBookingRequest extends FormRequest
 {
+    /** Without JavaScript, send the visitor back to the form on the page they came from. */
+    protected function getRedirectUrl(): string
+    {
+        $page = in_array($this->input('source_page'), ['home', 'about', 'services', 'bride', 'contact'], true) ? $this->input('source_page') : 'contact';
+
+        return \App\Support\Locale::route('site.'.$page, [], $this->input('locale') === 'en' ? 'en' : 'ar')
+            .($this->input('type') === 'bride' ? '#bride-form' : '#booking');
+    }
+
     public function authorize(): bool
     {
         return true;

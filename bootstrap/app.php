@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         // Runs before routing so old links that no longer exist can still be redirected.
         $middleware->prepend(\App\Http\Middleware\HandleRedirects::class);
+        $middleware->append(\App\Http\Middleware\ApplyTimezone::class);
         // Public booking form: pages are fully cached, so a per-session CSRF token cannot be embedded.
         // The endpoint is protected by a honeypot, a 5/min rate limit and optional captcha instead.
         $middleware->validateCsrfTokens(except: ['booking']);

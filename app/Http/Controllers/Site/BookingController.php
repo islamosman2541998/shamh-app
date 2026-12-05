@@ -26,8 +26,10 @@ class BookingController extends Controller
             return response()->json(['ok' => true, 'message' => $message, 'whatsapp_url' => $url], 201);
         }
 
-        $anchor = $booking->type === 'bride' ? '#bride-form' : '#booking';
+        // Back to the form's own page (never trust the Referer header).
+        $page = in_array($booking->source_page, ['home', 'about', 'services', 'bride', 'contact'], true) ? $booking->source_page : 'contact';
+        $back = \App\Support\Locale::route('site.'.$page, [], $booking->locale).($booking->type === 'bride' ? '#bride-form' : '#booking');
 
-        return redirect()->to(url()->previous().$anchor)->with(['booking_ok' => $message, 'whatsapp_url' => $url]);
+        return redirect()->to($back)->with(['booking_ok' => $message, 'whatsapp_url' => $url]);
     }
 }

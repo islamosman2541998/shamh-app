@@ -21,6 +21,7 @@ trait WithTable
     #[Url(except: 'desc')]
     public string $sortDir = 'desc';
 
+    #[\Livewire\Attributes\Locked]
     public int $perPage = 15;
 
     public function updatingSearch(): void

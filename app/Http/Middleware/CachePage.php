@@ -41,6 +41,7 @@ class CachePage
             && $request->getQueryString() === null
             && ! $request->user()
             && ! $request->session()->has('booking_ok')
-            && ! $request->session()->has('_old_input');
+            && ! $request->session()->has('_old_input')
+            && ! $request->session()->has('errors');
     }
 }

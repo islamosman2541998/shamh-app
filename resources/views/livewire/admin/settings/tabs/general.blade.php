@@ -6,6 +6,9 @@
       <x-admin.trans-input name="s.general.footer_text" :label="__('admin.settings.f.footer_text')" textarea rows="2" maxlength="300" />
     </div>
   </x-admin.card>
+  <x-admin.card :title="__('admin.settings.time')">
+    <x-admin.select name="s.general.timezone" :label="__('admin.settings.f.timezone')" :hint="__('admin.settings.f.timezone_hint')" :options="array_combine(\App\Livewire\Admin\Settings\Index::TIMEZONES, \App\Livewire\Admin\Settings\Index::TIMEZONES)" />
+  </x-admin.card>
   <x-admin.card :title="__('admin.settings.languages')">
     <x-admin.toggle-row path="s.general.english_enabled" :label="__('admin.settings.f.english_enabled')" :hint="__('admin.settings.f.english_enabled_hint')" />
   </x-admin.card>

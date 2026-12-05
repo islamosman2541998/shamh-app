@@ -79,6 +79,10 @@ return [
         'new_request' => 'New booking request',
         'new_bride' => 'Bridal request',
         'unread' => 'Unread',
+        'see_all' => 'See all notifications',
+        'all_read' => 'All notifications marked as read.',
+        'unread_only' => 'Unread only',
+        'unread_count' => '{0} No unread notifications|{1} 1 unread notification|[2,*] :count unread notifications',
     ],
     'home' => [
         'hello' => 'Hello, :name',
@@ -340,6 +344,7 @@ return [
             'on_about' => 'About',
             'on_bride' => 'Bridal',
         ],
+        'default_alt' => 'A photo of the centre',
     ],
     'menus' => [
         'subtitle' => 'Links in the top menu and the footer, in the order you choose.',
@@ -642,6 +647,8 @@ return [
             'page_cache_hint' => 'Makes the site much faster. Cleared automatically on every change.',
             'image_quality' => 'Uploaded image quality',
             'image_quality_hint' => '80 is a good balance of quality and size.',
+            'timezone' => 'Timezone',
+            'timezone_hint' => 'Used for every date on the site, in the dashboard and in emails.',
         ],
         'booking_hint' => 'The choices offered in the booking form and the bridal form.',
         'booking_services_note' => 'Services themselves are chosen in Services (the “Shown in booking form” switch on each service):',
@@ -654,6 +661,7 @@ return [
         'one_per_line' => 'One item per line.',
         'redirect_reserved' => 'Dashboard and sign-in links cannot be redirected.',
         'redirect_loop' => 'A redirect in the opposite direction already exists; this would loop forever.',
+        'time' => 'Time',
     ],
     'users' => [
         'subtitle' => 'Who can sign in to the dashboard, and with which role.',

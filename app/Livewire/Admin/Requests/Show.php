@@ -48,8 +48,8 @@ class Show extends Component
             $changes['admin_note'] = ['from' => $r->admin_note, 'to' => $this->note];
         }
 
-        $r->update(['status' => $this->status, 'admin_note' => $this->note ?: null, 'handled_by' => auth()->id(), 'handled_at' => now()]);
         if ($changes) {
+            $r->update(['status' => $this->status, 'admin_note' => $this->note ?: null, 'handled_by' => auth()->id(), 'handled_at' => now()]);
             ActivityLogger::log('request.update', $r, $changes);
         }
 

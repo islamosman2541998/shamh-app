@@ -23,12 +23,12 @@
       <input type="hidden" name="source_page" value="{{ $page->key }}">
       <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="fields">
-        <div><label class="lbl" for="w-name">{{ __('site.booking.name') }}</label><input class="field" id="w-name" name="name" autocomplete="name" placeholder="{{ __('site.booking.name_ph') }}" required maxlength="80"><span class="err" data-err-for="name"></span></div>
-        <div><label class="lbl" for="w-phone">{{ __('site.booking.phone') }}</label><input class="field" id="w-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="{{ __('site.booking.phone_ph') }}" required><span class="err" data-err-for="phone"></span></div>
+        <div><label class="lbl" for="w-name">{{ __('site.booking.name') }}</label><input class="field" id="w-name" name="name" value="{{ old('name') }}" autocomplete="name" placeholder="{{ __('site.booking.name_ph') }}" required maxlength="80"><span class="err" data-err-for="name">{{ $errors->first('name') }}</span></div>
+        <div><label class="lbl" for="w-phone">{{ __('site.booking.phone') }}</label><input class="field" id="w-phone" name="phone" value="{{ old('phone') }}" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="{{ __('site.booking.phone_ph') }}" required><span class="err" data-err-for="phone">{{ $errors->first('phone') }}</span></div>
       </div>
       <label class="lbl" for="w-date">{{ __('site.booking.wedding_date') }}</label>
       <input class="field" id="w-date" name="wedding_date" type="date" min="{{ now()->toDateString() }}">
-      <span class="err" data-err-for="wedding_date"></span>
+      <span class="err" data-err-for="wedding_date">{{ $errors->first('wedding_date') }}</span>
       <div class="lbl">{{ __('site.booking.guests') }}</div>
       <div class="chips" data-group="guests" data-name="guests">
         @foreach ($guests as $g)<button type="button" class="chip" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $g }}</button>@endforeach

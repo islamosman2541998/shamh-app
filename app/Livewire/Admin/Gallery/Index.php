@@ -45,7 +45,9 @@ class Index extends Component
 
         $sort = (int) GalleryImage::max('sort');
         foreach ($this->uploads as $file) {
-            $img = GalleryImage::create(['image' => ImageStore::store($file, 'gallery'), 'alt' => self::emptyTrans(), 'sort' => ++$sort]);
+            $site = (array) settings('general.site_name', []);
+            $alt = ['ar' => trim(($site['ar'] ?? 'شامة').' — '.__('admin.gallery.default_alt', [], 'ar')), 'en' => trim(($site['en'] ?? 'Shamh').' — '.__('admin.gallery.default_alt', [], 'en'))];
+            $img = GalleryImage::create(['image' => ImageStore::store($file, 'gallery'), 'alt' => $alt, 'sort' => ++$sort]);
             ActivityLogger::log('create', $img);
         }
         $count = count($this->uploads);

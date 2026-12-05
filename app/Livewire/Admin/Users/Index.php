@@ -95,7 +95,8 @@ class Index extends Component
 
         $before = $user->exists ? ['name' => $user->name, 'email' => $user->email, 'role' => $user->getRoleNames()->first()] : [];
         $user->fill(['name' => $this->form['name'], 'email' => $this->form['email']]);
-        if ($this->form['password']) {
+        $passwordChanged = (bool) $this->form['password'];
+        if ($passwordChanged) {
             $user->password = $this->form['password'];
         }
         if (! $user->exists) {
@@ -104,6 +105,9 @@ class Index extends Component
         }
         $user->save();
         $user->syncRoles([$this->form['role']]);
+        if ($passwordChanged && $before) {
+            \App\Support\Sessions::endFor($user->id, $user->id === auth()->id() ? session()->getId() : null);
+        }
 
         $after = ['name' => $user->name, 'email' => $user->email, 'role' => $this->form['role']];
         $changes = collect($after)->filter(fn ($v, $k) => ($before[$k] ?? null) !== $v)

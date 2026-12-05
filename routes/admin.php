@@ -39,3 +39,4 @@ Route::livewire('/roles', \App\Livewire\Admin\Roles\Index::class)->middleware('p
 Route::livewire('/activity-log', \App\Livewire\Admin\ActivityLog\Index::class)->middleware('permission:logs.view')->name('logs.index');
 Route::livewire('/trash', \App\Livewire\Admin\Trash\Index::class)->middleware('permission:trash.manage')->name('trash.index');
 Route::livewire('/profile', \App\Livewire\Admin\Profile::class)->name('profile');
+Route::livewire('/notifications', \App\Livewire\Admin\NotificationsPage::class)->name('notifications');

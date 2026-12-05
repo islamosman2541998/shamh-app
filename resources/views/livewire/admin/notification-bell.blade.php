@@ -24,5 +24,6 @@
         <li class="px-4 py-10 text-center text-sm text-muted">{{ __('admin.notifications.empty') }}</li>
       @endforelse
     </ul>
+    <a href="{{ route('admin.notifications') }}" wire:navigate class="block text-center text-sm font-bold text-brand hover:underline px-4 py-3 border-t border-line">{{ __('admin.notifications.see_all') }}</a>
   </div>
 </div>

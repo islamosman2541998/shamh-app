@@ -37,12 +37,13 @@ class PasswordResetController extends Controller
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', PasswordRule::min(8)],
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
         ]);
 
         $status = Password::reset($request->only('email', 'password', 'password_confirmation', 'token'), function (User $user, string $password) {
             $user->forceFill(['password' => $password])->setRememberToken(\Illuminate\Support\Str::random(60));
             $user->save();
+            \App\Support\Sessions::endFor($user->id);
         });
 
         return $status === Password::PASSWORD_RESET

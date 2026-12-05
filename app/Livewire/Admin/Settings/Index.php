@@ -49,6 +49,8 @@ class Index extends Component
 
     public const BUSINESS_TYPES = ['DaySpa', 'BeautySalon', 'HealthAndBeautyBusiness'];
 
+    public const TIMEZONES = ['Asia/Riyadh', 'Asia/Kuwait', 'Asia/Bahrain', 'Asia/Qatar', 'Asia/Dubai', 'Asia/Muscat', 'Africa/Cairo', 'UTC'];
+
     #[Url]
     public string $tab = 'general';
 
@@ -113,7 +115,8 @@ class Index extends Component
 
         return match ($tab) {
             'general' => [...$t('general.site_name', 60, true), ...$t('general.tagline', 120), ...$t('general.footer_text', 300), ...$t('general.maintenance_message', 500),
-                's.general.english_enabled' => $bool, 's.general.maintenance' => $bool],
+                's.general.english_enabled' => $bool, 's.general.maintenance' => $bool,
+                's.general.timezone' => ['required', Rule::in(self::TIMEZONES)]],
             'contact' => [
                 's.contact.whatsapp' => ['required', 'string', 'max:30'], 's.contact.phone' => ['nullable', 'string', 'max:30'],
                 's.contact.snapchat' => ['nullable', 'string', 'max:60', 'regex:/^[\w.\-]*$/'], 's.contact.instagram' => ['nullable', 'string', 'max:60', 'regex:/^[\w.\-]*$/'],
@@ -190,8 +193,12 @@ class Index extends Component
         $this->validate($this->rulesFor($tab), [], $this->attributeNames());
 
         $values = [];
+        $known = SettingsSeeder::defaults();
         foreach (self::GROUPS[$tab] as $group) {
             foreach ($this->s[$group] ?? [] as $key => $value) {
+                if (! array_key_exists("$group.$key", $known)) {
+                    continue; // never store keys the client invented
+                }
                 if ("$group.$key" === 'seo.robots' || "$group.$key" === 'mail.last_error' || "$group.$key" === 'seo.sitemap_generated_at' || isset(array_flip(self::IMAGES)["$group.$key"])) {
                     continue;
                 }

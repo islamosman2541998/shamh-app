@@ -70,6 +70,7 @@ class Profile extends Component
         ], [], ['pw.current' => __('admin.profile.current_password'), 'pw.password' => __('admin.profile.new_password')]);
 
         auth()->user()->update(['password' => $this->pw['password']]);
+        \App\Support\Sessions::endFor(auth()->id(), session()->getId());
         ActivityLogger::log('update', auth()->user(), ['password' => 'changed']);
         $this->pw = ['current' => '', 'password' => '', 'password_confirmation' => ''];
         $this->toast('success', __('admin.profile.password_changed'));

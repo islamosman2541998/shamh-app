@@ -32,18 +32,24 @@ class LoginController extends Controller
         ]);
 
         $key = Str::lower($data['email']).'|'.$request->ip();
+        $ipKey = 'login-ip|'.$request->ip();
         $max = max(1, (int) settings('login.max_attempts', 5));
 
-        if (RateLimiter::tooManyAttempts($key, $max)) {
-            throw ValidationException::withMessages([
-                'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)]),
-            ]);
+        // Per email+IP, and per IP across all emails (stops password spraying).
+        foreach ([[$key, $max], [$ipKey, $max * 4]] as [$k, $limit]) {
+            if (RateLimiter::tooManyAttempts($k, $limit)) {
+                throw ValidationException::withMessages([
+                    'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($k)]),
+                ]);
+            }
         }
 
         $remember = settings('login.remember', true) && $request->boolean('remember');
 
         if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password']], $remember)) {
-            RateLimiter::hit($key, max(1, (int) settings('login.lockout_minutes', 15)) * 60);
+            $decay = max(1, (int) settings('login.lockout_minutes', 15)) * 60;
+            RateLimiter::hit($key, $decay);
+            RateLimiter::hit($ipKey, $decay);
 
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }

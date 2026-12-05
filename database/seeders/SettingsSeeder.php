@@ -21,6 +21,7 @@ class SettingsSeeder extends Seeder
                 'en' => 'A Moroccan hammam and spa for women. Authentic rituals and complete care in a calm, private space.',
             ],
             'general.english_enabled' => true,
+            'general.timezone' => 'Asia/Riyadh',
             'general.maintenance' => false,
             'general.maintenance_message' => [
                 'ar' => 'نجهّز الموقع حالياً، وسنعود قريباً. للحجز راسلينا على واتساب.',
